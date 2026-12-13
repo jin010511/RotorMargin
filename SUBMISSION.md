@@ -77,9 +77,16 @@ The physics, code, tests and text are my own work; an AI coding assistant was us
 - Project page: https://devpost.com/software/rotormargin — 5/5 steps, video embed + screenshots ×6 with captions, two Try-it-out links, ZIP attached
 - Confirmation screenshot: `contest-board/projects/stem-for-tomorrow-2026/submission-confirmation.png` (first submit), `submission-updated-2026-12-13.png` (after the update)
 - Video demo link: **https://youtu.be/ki3ZLtlQVfw** — YouTube oEmbed returns the title and channel (public, embeddable); the Devpost carousel plays it as item 1 of 7
-- Gallery order (item 2–7): `thumbnail-3x2.png` (1.4 kg camera quad hero), `01-freestyle-verdict.png`, `02-camera-drone.png`, `03-no-hover.png`, `04-calibration.png`, `06-phone-verdict.png`
-- Submission file on Devpost: **rotormargin-submission-en.zip** (identical bytes to `rotormargin-submission.zip`, md5 ac9fe1242c3a5db4f09711e5e1cc5889) — renamed so the replacement is verifiable on the Additional info page
-- Known defect, not fixed and not shown in the gallery: the 4.2 kg 12S Heavy Lift preset prints `Pack current at full throttle 2662731331.2 A` (2.7e10 A locally). `packLoad()` iterates I = P / (V_oc − I·R_pack) and diverges when the demanded power exceeds V_oc²/(4·R_pack) = 13.7 kW at 12S with 3 mΩ/cell; that preset asks for 26.6 kW. `05-heavy-lift.png` was therefore left out of the gallery.
+- Gallery order (item 2–8): `thumbnail-3x2.png` (1.4 kg camera quad hero), `01-freestyle-verdict.png`, `02-camera-drone.png`, `03-no-hover.png`, `04-calibration.png`, `05-heavy-lift.png` (the pack-ceiling case, see below), `06-phone-verdict.png`
+- Submission file on Devpost: **rotormargin-submission-en-v2.zip** (identical bytes to `rotormargin-submission.zip`, md5 308bff8ea37a87c71956e8c2e74f6423, 18 files) — renamed each time so the replacement is verifiable on the Additional info page
+
+## Pack-ceiling fix (2026-12-13 21:52 KST)
+
+- **Defect:** the 4.2 kg 12S Heavy Lift preset printed `Pack current at full throttle 2662731331.2 A`. `packLoad()` iterated `I = P / (V_oc − I·R_pack)` four times, which diverges when the demand passes `V_oc²/(4·R_pack)` — 13.7 kW at 12S with 3 mΩ/cell, against 26.6 kW demanded at full throttle.
+- **Fix:** the pack current is now the lower root of `I²·R_pack − V_oc·I + P = 0`, the same answer wherever the old iteration converged. Past the ceiling the row shows `—` and a warning names both powers; a hover the pack cannot feed is reported as `NO HOVER` with the same explanation.
+- **Tests:** still 37 checks, all passing; the heavy-lift check now also asserts the full-throttle pack current is null.
+- **Live:** pushed as `2823c0c` and served from GitHub Pages (42,842 bytes); the heavy preset shows `—` with the warning on the public page.
+- **Video:** the narration says "thirty-seven checks" and never shows the heavy preset, so it stays accurate; the YouTube poster still shows 128.4 A where the fixed page shows 128.5 A (one decimal, poster not re-uploaded).
 
 ## Demo video (English UI + English narration, recorded 2026-12-13 21:31 KST)
 
