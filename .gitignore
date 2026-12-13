@@ -17,3 +17,9 @@ tools/record_demo.py
 rotormargin-submission.zip
 submission-confirmation.png
 demo/cues.json
+
+# Renamed upload copies and the Devpost confirmation shot
+rotormargin-submission-*.zip
+submission-updated-*.png
+devpost-about.md
+tools/_check_values.py

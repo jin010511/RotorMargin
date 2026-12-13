@@ -321,6 +321,9 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
 
   function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
+  /* Power in the unit a person would read aloud: kW once it is above 1000 W. */
+  function fmtW(w) { return w >= 1000 ? (w / 1000).toFixed(1) + ' kW' : Math.round(w) + ' W'; }
+
   /* ISA standard atmosphere: air density (kg/m³) from altitude and temperature */
   function airDensity(altitudeM, tempC) {
     var T0 = 288.15, L = 0.0065, p0 = 101325, R = 287.058;
@@ -415,19 +418,29 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     return (lo + hi) / 2;
   }
 
-  /* Pack-side electrical power and pack current, including ESC loss and motor copper loss. */
+  /* Pack-side electrical power and pack current, including ESC loss and motor copper loss.
+   * The pack feeds a constant-power load through R_pack: P = (V_oc − I·R_pack)·I, so the pack
+   * current is the lower root of I²·R_pack − V_oc·I + P = 0. The repeated substitution this
+   * replaces diverged once the demand passed the pack's ceiling of V_oc²/(4·R_pack) and printed
+   * billions of amps; past that ceiling the pack cannot deliver the power at any voltage, so
+   * there is no current to report and the caller shows a dash instead. */
   function packLoad(inp, state, vOC) {
     var motorInputW = state.vMotor * state.current;            /* motor terminal input */
     var totalW = motorInputW / inp.escEfficiency * inp.motors + inp.avionicsW;
     var rPack = inp.cells * inp.cellMilliOhm / 1000;
-    var current = totalW / Math.max(vOC, 1e-6);
-    for (var i = 0; i < 4; i++) {                              /* fold in the internal-resistance sag */
-      var vUnder = vOC - current * rPack;
-      current = totalW / Math.max(vUnder, 1e-6);
+    var ceilingW = rPack > 0 ? vOC * vOC / (4 * rPack) : Infinity;
+    if (rPack <= 0) {
+      return { watts: totalW, current: totalW / Math.max(vOC, 1e-6), vUnderLoad: vOC,
+               motorInputW: motorInputW, ceilingW: ceilingW };
     }
-    var vUnderFinal = vOC - current * rPack;
-    return { watts: totalW, current: current, vUnderLoad: vUnderFinal,
-             motorInputW: motorInputW };
+    var disc = vOC * vOC - 4 * rPack * totalW;
+    if (disc < 0) {
+      return { watts: totalW, current: null, vUnderLoad: 0,
+               motorInputW: motorInputW, ceilingW: ceilingW };
+    }
+    var current = (vOC - Math.sqrt(disc)) / (2 * rPack);
+    return { watts: totalW, current: current, vUnderLoad: vOC - current * rPack,
+             motorInputW: motorInputW, ceilingW: ceilingW };
   }
 
   /* Throttle needed for the target per-motor thrust. The pack sag is iterated to a fixed point. */
@@ -449,6 +462,7 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       sigma = (lo + hi) / 2;
       state = atOmega(inp, rho, omegaAtThrottle(inp, rho, sigma, vGuess));
       var load = packLoad(inp, state, vOC);
+      if (load.current === null) { break; }   /* beyond the pack's ceiling: keep the last solvable point */
       vGuess = load.vUnderLoad;
     }
     return { feasible: true, shortfall: 0, state: state, sigma: sigma };
@@ -477,10 +491,15 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     out.twRatio = max.state.thrust * inp.motors / out.weightN;
     out.maxRpm = max.state.rpm;
     out.maxMotorCurrent = max.state.current;
-    out.maxPackCurrent = packLoad(inp, max.state, inp.packVoltage).current;
-    out.maxPowerW = packLoad(inp, max.state, inp.packVoltage).watts;
+    var maxLoad = packLoad(inp, max.state, inp.packVoltage);
+    out.maxPackCurrent = maxLoad.current;
+    out.maxPowerW = maxLoad.watts;
 
-    if (!hover.feasible) {
+    var load = hover.feasible ? packLoad(inp, hover.state, inp.packVoltage) : null;
+    var packTooSmall = hover.feasible && load.current === null;
+
+    if (!hover.feasible || packTooSmall) {
+      out.feasible = false;
       out.hoverThrottle = null;
       out.hoverRpm = null;
       out.motorCurrent = null;
@@ -488,12 +507,15 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       out.enduranceMin = null;
       out.fom = null;
       out.climbCeiling = null;
-      out.warnings.push('Not enough thrust to hover even at full-charge voltage. Short by ' +
-        (out.shortfallN * inp.motors).toFixed(2) + ' N of thrust — fit a bigger propeller, raise Kv, or take mass out.');
+      if (packTooSmall) {
+        out.warnings.push('Hover needs ' + fmtW(load.watts) + ' and this pack can only deliver ' +
+          fmtW(load.ceilingW) + ' — use a pack with lower cell resistance, add cells in parallel, or take mass out.');
+      } else {
+        out.warnings.push('Not enough thrust to hover even at full-charge voltage. Short by ' +
+          (out.shortfallN * inp.motors).toFixed(2) + ' N of thrust — fit a bigger propeller, raise Kv, or take mass out.');
+      }
       return out;
     }
-
-    var load = packLoad(inp, hover.state, inp.packVoltage);
     var area = Math.PI * Math.pow(inp.diameterIn * 0.0254 / 2, 2);
     var idealW = Math.pow(thrustPerMotor, 1.5) / Math.sqrt(2 * rho * area) * inp.motors;
     var shaftTotalW = hover.state.shaft * inp.motors;
@@ -548,6 +570,10 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     if (out.fom > 0.85 || out.fom < 0.35) {
       out.warnings.push('Figure of merit ' + out.fom.toFixed(2) +
         ' is hard to reach with these propeller coefficients. A measured calibration is recommended.');
+    }
+    if (out.maxPackCurrent === null) {
+      out.warnings.push('Full throttle asks for ' + fmtW(out.maxPowerW) + ' and this pack can only deliver ' +
+        fmtW(maxLoad.ceilingW) + ', so there is no full-throttle pack current to show.');
     }
     if (endurance < 4) {
       out.warnings.push('A hover of ' + endurance.toFixed(1) +

@@ -73,9 +73,13 @@ The physics, code, tests and text are my own work; an AI coding assistant was us
 ## Submission record
 
 - Submitted to STEM For Tomorrow 2026 on Devpost: **2026-12-13 19:58 KST** (deadline 2026-12-19 16:59 KST)
-- Project page: https://devpost.com/software/rotormargin — 5/5 steps, screenshots ×5 with captions, thumbnail, two Try-it-out links, ZIP attached
-- Confirmation screenshot: `contest-board/projects/stem-for-tomorrow-2026/submission-confirmation.png`
-- Video demo link: **pending YouTube upload** (file above)
+- Updated **2026-12-13 21:45 KST**: video demo link set, gallery replaced with the English UI shots, About text brought to 37 checks, ZIP replaced with the English build
+- Project page: https://devpost.com/software/rotormargin — 5/5 steps, video embed + screenshots ×6 with captions, two Try-it-out links, ZIP attached
+- Confirmation screenshot: `contest-board/projects/stem-for-tomorrow-2026/submission-confirmation.png` (first submit), `submission-updated-2026-12-13.png` (after the update)
+- Video demo link: **https://youtu.be/ki3ZLtlQVfw** — YouTube oEmbed returns the title and channel (public, embeddable); the Devpost carousel plays it as item 1 of 7
+- Gallery order (item 2–7): `thumbnail-3x2.png` (1.4 kg camera quad hero), `01-freestyle-verdict.png`, `02-camera-drone.png`, `03-no-hover.png`, `04-calibration.png`, `06-phone-verdict.png`
+- Submission file on Devpost: **rotormargin-submission-en.zip** (identical bytes to `rotormargin-submission.zip`, md5 ac9fe1242c3a5db4f09711e5e1cc5889) — renamed so the replacement is verifiable on the Additional info page
+- Known defect, not fixed and not shown in the gallery: the 4.2 kg 12S Heavy Lift preset prints `Pack current at full throttle 2662731331.2 A` (2.7e10 A locally). `packLoad()` iterates I = P / (V_oc − I·R_pack) and diverges when the demanded power exceeds V_oc²/(4·R_pack) = 13.7 kW at 12S with 3 mΩ/cell; that preset asks for 26.6 kW. `05-heavy-lift.png` was therefore left out of the gallery.
 
 ## Demo video (English UI + English narration, recorded 2026-12-13 21:31 KST)
 
@@ -86,4 +90,4 @@ The physics, code, tests and text are my own work; an AI coding assistant was us
 - Every number spoken was read off the running `dist/index.html` and re-checked against it (7.3 min / 37% / 6.80×, 68% and 1.4 min at 2 kg, 1.54 N at 3.8 kg, 3658 g hover limit, 16.8 min / 3.9× on the camera preset, scale 1.177 at 8.2 A).
 - Reproduce: `python3 tools/record_demo_en.py record && python3 tools/record_demo_en.py mux`
 - The Korean-language cut `demo/rotormargin-demo.mp4` (2026-12-13 20:28 KST) predates the English UI and no longer matches the live page; the English cut supersedes it.
-- **YouTube upload pending** — once the public link exists it goes into the Devpost "Video demo link" field.
+- **YouTube link live since 2026-12-13 21:45 KST** and embedded on the Devpost project page.

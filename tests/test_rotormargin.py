@@ -104,7 +104,9 @@ def main() -> int:
               (five["motorCurrent"] * 4, five["packCurrent"]))
 
         heavy = m["heavy"]
-        check("4.2 kg 15-inch heavy lift thrust-to-weight above 1.6", heavy["twRatio"] > 1.6, heavy["twRatio"])
+        check("4.2 kg 15-inch heavy lift flies, and a full-throttle demand past the pack's ceiling reports no current",
+              heavy["twRatio"] > 1.6 and heavy["maxPackCurrent"] is None,
+              (heavy["twRatio"], heavy["maxPackCurrent"]))
         check("3 kg on the 5-inch 4-cell build does not hover", m["overMass"]["feasible"] is False)
         check("the infeasible case reports the shortfall in newtons", m["overMass"]["shortfallN"] > 0, m["overMass"]["shortfallN"])
         check("the infeasible case leaves hover time null", m["overMass"]["enduranceMin"] is None)
