@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RotorMargin — 프로펠러·배터리 조합의 정지비행 여유 계산</title>
+<meta name="description" content="학생 팀이 프로펠러와 배터리를 사기 전에, 이 조합이 뜨는지·몇 분 뜨는지·어디서 한계에 닿는지 계산하는 브라우저 도구.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e7c6b'/%3E%3Cpath d='M8 21c4-9 12-9 16 0' stroke='%23fbfaf7' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="shell">
+
+<header class="top">
+  <h1 class="brand">RotorMargin
+    <small>프로펠러·모터·배터리 조합이 뜨는지, 몇 분 뜨는지, 어디서 먼저 한계에 닿는지</small>
+  </h1>
+  <div class="ref">
+    STEM For Tomorrow 2026 · 솔로 출품<br>
+    김진규 (한서대 무인항공기학과, 휴학)
+  </div>
+</header>
+
+<main class="layout">
+
+  <!-- ── 입력 ─────────────────────────────────────────── -->
+  <form id="inputs" class="side" onsubmit="return false;">
+    <fieldset>
+      <legend>기체</legend>
+      <div class="row"><label for="massG">이륙 총중량</label>
+        <div><input type="number" id="massG" min="20" max="200000" step="10" value="650" inputmode="decimal"><span class="unit">g</span></div></div>
+      <div class="row"><label for="motors">모터 수</label>
+        <div><input type="number" id="motors" min="1" max="12" step="1" value="4" inputmode="numeric"><span class="unit">개</span></div></div>
+      <div class="row"><label for="avionicsW">항전장비 소비</label>
+        <div><input type="number" id="avionicsW" min="0" max="200" step="0.5" value="3" inputmode="decimal"><span class="unit">W</span></div></div>
+      <p class="hint">수신기·GPS·카메라·VTX 등 추진계 밖에서 쓰는 전력.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>추진계</legend>
+      <div class="row wide"><label for="propSelect">프로펠러</label>
+        <select id="propSelect"></select></div>
+      <div class="row"><label for="diameterIn">지름</label>
+        <div><input type="number" id="diameterIn" min="1" max="60" step="0.1" value="5" inputmode="decimal"><span class="unit">in</span></div></div>
+      <div class="row"><label for="pitchIn">피치</label>
+        <div><input type="number" id="pitchIn" min="0" max="30" step="0.1" value="4.3" inputmode="decimal"><span class="unit">in</span></div></div>
+      <div class="row"><label for="kv">모터 Kv</label>
+        <div><input type="number" id="kv" min="50" max="12000" step="10" value="1750" inputmode="numeric"><span class="unit">rpm/V</span></div></div>
+      <div class="row"><label for="rmMilliOhm">모터 내부저항</label>
+        <div><input type="number" id="rmMilliOhm" min="1" max="2000" step="1" value="55" inputmode="numeric"><span class="unit">mΩ</span></div></div>
+      <div class="row"><label for="i0">무부하 전류</label>
+        <div><input type="number" id="i0" min="0" max="20" step="0.1" value="1.2" inputmode="decimal"><span class="unit">A</span></div></div>
+      <div class="row"><label for="escEfficiency">ESC 효율</label>
+        <div><input type="number" id="escEfficiency" min="0.7" max="1" step="0.01" value="0.95" inputmode="decimal"><span class="unit">−</span></div></div>
+      <p class="hint">모터 내부저항·무부하 전류는 제조사 표나 벤치 측정값을 넣으면 정확해집니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>배터리</legend>
+      <div class="row"><label for="cells">셀 수</label>
+        <div><input type="number" id="cells" min="1" max="14" step="1" value="6" inputmode="numeric"><span class="unit">S</span></div></div>
+      <div class="row"><label for="capacityMah">용량</label>
+        <div><input type="number" id="capacityMah" min="50" max="100000" step="50" value="1300" inputmode="numeric"><span class="unit">mAh</span></div></div>
+      <div class="row"><label for="cellMilliOhm">셀 내부저항</label>
+        <div><input type="number" id="cellMilliOhm" min="0.5" max="40" step="0.1" value="4" inputmode="decimal"><span class="unit">mΩ</span></div></div>
+      <div class="row"><label for="usableFraction">쓸 수 있는 잔량</label>
+        <div><input type="number" id="usableFraction" min="0.3" max="1" step="0.05" value="0.8" inputmode="decimal"><span class="unit">−</span></div></div>
+      <div class="row"><label for="peukert">Peukert 지수</label>
+        <div><input type="number" id="peukert" min="1" max="1.4" step="0.01" value="1.1" inputmode="decimal"><span class="unit">k</span></div></div>
+      <p class="hint">잔량 0.8은 착륙 예비를 남긴 값입니다. 셀 내부저항은 새 팩 기준 3~8 mΩ.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>비행 조건</legend>
+      <div class="row"><label for="altitudeM">고도</label>
+        <div><input type="number" id="altitudeM" min="0" max="5000" step="10" value="50" inputmode="numeric"><span class="unit">m</span></div></div>
+      <div class="row"><label for="tempC">기온</label>
+        <div><input type="number" id="tempC" min="-30" max="50" step="1" value="5" inputmode="numeric"><span class="unit">°C</span></div></div>
+      <p class="hint">더운 날, 높은 곳일수록 같은 추력에 더 많은 회전수가 필요합니다.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>프로펠러 계수</legend>
+      <div class="row"><label for="ct">C<sub>T</sub> (추력계수)</label>
+        <div><input type="number" id="ct" min="0.02" max="0.25" step="0.001" value="0.1" inputmode="decimal"></div></div>
+      <div class="row"><label for="cp">C<sub>P</sub> (동력계수)</label>
+        <div><input type="number" id="cp" min="0.01" max="0.12" step="0.001" value="0.060" inputmode="decimal"></div></div>
+      <div class="row"><label for="cpScale">실측 보정 배율</label>
+        <div><input type="number" id="cpScale" min="0.3" max="3" step="0.001" value="1" inputmode="decimal"></div></div>
+      <p class="hint">기본값은 같은 등급 프로펠러의 문헌 범위에서 잡은 출발값입니다. 아래 보정으로 바꾸세요.</p>
+    </fieldset>
+
+    <div class="presets">
+      <button type="button" data-preset="freestyle">5인치 프리스타일</button>
+      <button type="button" data-preset="camera">1.4 kg 카메라 드론</button>
+      <button type="button" data-preset="heavy">4.2 kg 12S 대형</button>
+    </div>
+  </form>
+
+  <!-- ── 결과 ─────────────────────────────────────────── -->
+  <section class="out" aria-live="polite">
+
+    <div id="verdict" class="verdict is-ok">
+      <div class="verdict-head">
+        <h2 id="verdictBox">정지비행 여유 있음</h2>
+        <span class="tag" id="verdictTag">FLY</span>
+      </div>
+      <dl class="numbers">
+        <div class="num"><dt>정지비행 시간</dt><dd id="mEndurance">—</dd></div>
+        <div class="num"><dt>정지비행 스로틀</dt><dd id="mThrottle">—</dd></div>
+        <div class="num"><dt>최대 추력비</dt><dd id="mTw">—</dd></div>
+        <div class="num"><dt>뜰 수 있는 최대 무게</dt><dd id="mMargin">—</dd></div>
+      </dl>
+      <dl class="detail" id="detailRows"></dl>
+      <ul class="alerts" id="alerts"></ul>
+    </div>
+
+    <div class="panel">
+      <h3>무게가 늘면 어디서 멈추나</h3>
+      <p class="lead">지금 제원에서 이륙 총중량만 바꿔 다시 계산한 곡선입니다. 세로선을 넘으면 그 무게에서는 정지비행 자체가 안 됩니다.</p>
+      <canvas id="chart" role="img" aria-label="이륙 총중량에 따른 정지비행 시간 곡선"></canvas>
+    </div>
+
+    <div class="panel">
+      <h3>실측 한 번으로 계수 맞추기</h3>
+      <p class="lead">계산은 프로펠러 계수(C<sub>P</sub>)를 문헌 출발값에서 시작합니다. 실기에서 30초 정지비행하고 전류계로 읽은 팩 전류를 넣으면, 그 기체에 맞게 계수를 다시 맞춥니다.</p>
+      <div class="calib">
+        <div class="field">
+          <label for="measuredCurrent">실측 정지비행 팩 전류</label>
+          <input type="number" id="measuredCurrent" min="0.1" max="400" step="0.1" inputmode="decimal" placeholder="예: 12.4">
+        </div>
+        <button type="button" id="calibrateBtn" class="primary">계수 맞추기</button>
+      </div>
+      <div class="calib-out" id="calibOut"></div>
+    </div>
+
+    <details class="method">
+      <summary>계산이 하는 일과 하지 않는 일</summary>
+      <p>프로펠러 추력과 축동력은 회전수의 거듭제곱으로 늘어납니다. 모터는 그 회전수를 전압에서 얻고, 배터리는 내부저항 때문에 부하가 크면 전압이 떨어집니다. 이 세 관계를 동시에 만족하는 한 점을 찾는 것이 계산의 전부입니다.</p>
+      <div class="eq">T = C_T · ρ · n² · D⁴        P_shaft = C_P · ρ · n³ · D⁵
+V_motor = K_e · ω + I · R_m      V_motor = σ · η_ESC · (V_oc − I_pack · R_pack)
+t_hover = 용량 × 잔량 × Peukert 감쇠 ÷ I_pack</div>
+      <ul>
+        <li>바람, 전진비행, 자세 제어용 스로틀 변동은 넣지 않았습니다. 정지비행 기준값입니다.</li>
+        <li>계수 C<sub>T</sub>, C<sub>P</sub>는 프로펠러 모양에 따라 달라지는 값입니다. 기본값은 근사이고, 실측 보정이 그 오차를 줄입니다.</li>
+        <li>배터리 수명이 줄면 내부저항이 커집니다. 표에 적힌 새 팩 값과 실제가 다를 수 있습니다.</li>
+        <li>결과는 "이 제원이면 뜬다/몇 분"의 1차 판정입니다. 최종 확인은 벤치 추력계와 실제 비행입니다.</li>
+      </ul>
+    </details>
+
+  </section>
+</main>
+
+<footer>
+  <span>MIT 라이선스 · 서버 없이 브라우저 안에서만 계산하며 네트워크 요청을 보내지 않습니다.</span>
+  <span class="no-print">github.com/jin010511/RotorMargin</span>
+</footer>
+</div>
+
+<script>/*__MODEL__*/</script>
+<script>/*__APP__*/</script>
+</body>
+</html>
