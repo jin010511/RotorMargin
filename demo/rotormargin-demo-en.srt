@@ -1,75 +1,75 @@
 1
-00:00:01,234 --> 00:00:09,070
+00:00:01,457 --> 00:00:09,293
 A student team hangs a 6-cell pack on a 5-inch frame. Four hours later they find out the pack was never the problem.
 
 2
-00:00:10,569 --> 00:00:15,957
+00:00:10,990 --> 00:00:16,378
 At that weight, this propeller needed more RPM than the pack voltage could deliver.
 
 3
-00:00:19,257 --> 00:00:28,533
+00:00:19,157 --> 00:00:28,433
 RotorMargin answers four questions before you buy. Does it fly, for how many minutes, at what hover throttle, and which limit it hits first.
 
 4
-00:00:31,228 --> 00:00:43,192
+00:00:31,523 --> 00:00:43,487
 This is a 650 gram 5-inch frame on a 6-cell pack. Hover time 7.3 minutes, hover throttle 37 percent, max thrust-to-weight 6.8.
 
 5
-00:00:45,636 --> 00:00:56,040
+00:00:46,350 --> 00:00:56,754
 What matters is not the thrust. It is the margin. At 37 percent throttle, most of the thrust is still in reserve to hold attitude when the wind pushes.
 
 6
-00:00:58,230 --> 00:01:05,538
+00:00:59,369 --> 00:01:06,677
 Inputs are frame mass, propeller, motor Kv and resistance, and battery cell count and capacity.
 
 7
-00:01:07,957 --> 00:01:20,641
+00:01:09,275 --> 00:01:21,959
 Thrust grows with RPM squared, shaft power with the cube. The motor gets its RPM from voltage, and the pack sags under load. The solver finds the one point where all three hold at once.
 
 8
-00:01:23,007 --> 00:01:31,467
+00:01:24,435 --> 00:01:32,895
 Here is the step almost everyone misses. The ESC is a buck converter, so the four motor currents do not add up to pack current.
 
 9
-00:01:34,947 --> 00:01:43,455
+00:01:36,717 --> 00:01:45,225
 Now change only the mass. This curve is hover time against takeoff mass, and it simply stops where the powertrain runs out.
 
 10
-00:01:48,162 --> 00:01:56,718
+00:01:50,060 --> 00:01:58,616
 At 2 kilograms it still flies. But throttle climbs to 68 percent and hover time falls to 1.4 minutes.
 
 11
-00:02:01,024 --> 00:02:12,244
+00:02:02,850 --> 00:02:14,070
 At 3.8 kilograms there is no hover at all. It is 1.54 newtons short, and the app names the fix: a bigger propeller, a higher Kv, or less mass.
 
 12
-00:02:16,661 --> 00:02:22,865
+00:02:18,618 --> 00:02:24,822
 The broken line is where hover ends for this powertrain: three point six six kilograms.
 
 13
-00:02:27,979 --> 00:02:42,175
+00:02:29,559 --> 00:02:43,755
 The camera preset: 1.4 kilograms, a 9.4 inch propeller on a 4-cell 5200 milliamp-hour pack. Hover time 16.8 minutes, thrust-to-weight 3.9.
 
 14
-00:02:45,765 --> 00:02:52,593
+00:02:47,613 --> 00:02:54,441
 Every calculation starts from published propeller coefficients. That is why there is a measured correction.
 
 15
-00:02:58,184 --> 00:03:13,748
+00:03:00,227 --> 00:03:15,791
 Hover thirty seconds, read pack current with a meter, and type in 8.2 amps. The factor is re-solved to 1.177, hover time drops to 6.3 minutes, and the predicted pack current comes out at exactly 8.2.
 
 16
-00:03:20,709 --> 00:03:30,825
+00:03:22,701 --> 00:03:32,817
 No wind, no forward flight, no ground effect. These are hover reference numbers, and the last word comes from a thrust stand and a flying aircraft.
 
 17
-00:03:35,007 --> 00:03:44,451
+00:03:37,695 --> 00:03:47,139
 Every number on this page is pinned by the test suite. Double the RPM, and thrust must rise exactly four times, shaft power eight.
 
 18
-00:03:46,163 --> 00:04:00,359
+00:03:48,986 --> 00:04:03,182
 Hover thrust must match the mass you typed within 0.2 percent, hover time must fall as mass rises, and after calibration the predicted current must equal the measured one. Thirty-seven checks pass.
 
 19
-00:04:03,548 --> 00:04:11,288
+00:04:06,639 --> 00:04:14,379
 No server, no account, no install. One 40 kilobyte file, and zero network requests while it runs.

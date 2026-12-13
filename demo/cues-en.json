@@ -4,136 +4,136 @@
   {
    "text": "A student team hangs a 6-cell pack on a 5-inch frame. Four hours later they find out the pack was never the problem.",
    "tag": "01 \u00b7 problem",
-   "start": 1.2338173389434814,
+   "start": 1.4574871063232422,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en00-22d41339.mp3",
    "dur": 7.536
   },
   {
    "text": "At that weight, this propeller needed more RPM than the pack voltage could deliver.",
    "tag": "01 \u00b7 problem",
-   "start": 10.569044589996338,
+   "start": 10.989827632904053,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en01-5b3dcb2b.mp3",
    "dur": 5.088
   },
   {
    "text": "RotorMargin answers four questions before you buy. Does it fly, for how many minutes, at what hover throttle, and which limit it hits first.",
    "tag": "02 \u00b7 four answers",
-   "start": 19.256571531295776,
+   "start": 19.156520128250122,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en02-844b4b9d.mp3",
    "dur": 8.976
   },
   {
    "text": "This is a 650 gram 5-inch frame on a 6-cell pack. Hover time 7.3 minutes, hover throttle 37 percent, max thrust-to-weight 6.8.",
    "tag": "02 \u00b7 result",
-   "start": 31.228039026260376,
+   "start": 31.523094415664673,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en03-4d144ca1.mp3",
    "dur": 11.664
   },
   {
    "text": "What matters is not the thrust. It is the margin. At 37 percent throttle, most of the thrust is still in reserve to hold attitude when the wind pushes.",
    "tag": "02 \u00b7 margin",
-   "start": 45.63587307929993,
+   "start": 46.34979510307312,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en04-3d016d66.mp3",
    "dur": 10.104
   },
   {
    "text": "Inputs are frame mass, propeller, motor Kv and resistance, and battery cell count and capacity.",
    "tag": "03 \u00b7 inputs",
-   "start": 58.23048996925354,
+   "start": 59.3694634437561,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en05-abfb37dc.mp3",
    "dur": 7.008
   },
   {
    "text": "Thrust grows with RPM squared, shaft power with the cube. The motor gets its RPM from voltage, and the pack sags under load. The solver finds the one point where all three hold at once.",
    "tag": "03 \u00b7 the math",
-   "start": 67.95743179321289,
+   "start": 69.27458786964417,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en06-b9c083a7.mp3",
    "dur": 12.384
   },
   {
    "text": "Here is the step almost everyone misses. The ESC is a buck converter, so the four motor currents do not add up to pack current.",
    "tag": "04 \u00b7 buck",
-   "start": 83.00694251060486,
+   "start": 84.43458604812622,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en07-9b02c867.mp3",
    "dur": 8.16
   },
   {
    "text": "Now change only the mass. This curve is hover time against takeoff mass, and it simply stops where the powertrain runs out.",
    "tag": "05 \u00b7 the limit",
-   "start": 94.94725108146667,
+   "start": 96.71713542938232,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en08-086c9cb0.mp3",
    "dur": 8.208
   },
   {
    "text": "At 2 kilograms it still flies. But throttle climbs to 68 percent and hover time falls to 1.4 minutes.",
    "tag": "05 \u00b7 margin shrinking",
-   "start": 108.16231226921082,
+   "start": 110.06029057502747,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en09-68c0398b.mp3",
    "dur": 8.256
   },
   {
    "text": "At 3.8 kilograms there is no hover at all. It is 1.54 newtons short, and the app names the fix: a bigger propeller, a higher Kv, or less mass.",
    "tag": "06 \u00b7 no hover",
-   "start": 121.0241265296936,
+   "start": 122.84976601600647,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en10-8abb1901.mp3",
    "dur": 10.92
   },
   {
    "text": "The broken line is where hover ends for this powertrain: three point six six kilograms.",
    "tag": "06 \u00b7 the edge",
-   "start": 136.66128778457642,
+   "start": 138.61835765838623,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en11-e48c5134.mp3",
    "dur": 5.904
   },
   {
    "text": "The camera preset: 1.4 kilograms, a 9.4 inch propeller on a 4-cell 5200 milliamp-hour pack. Hover time 16.8 minutes, thrust-to-weight 3.9.",
    "tag": "07 \u00b7 preset",
-   "start": 147.97888708114624,
+   "start": 149.55894494056702,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en12-d3db15bc.mp3",
    "dur": 13.896
   },
   {
    "text": "Every calculation starts from published propeller coefficients. That is why there is a measured correction.",
    "tag": "08 \u00b7 calibration",
-   "start": 165.76475048065186,
+   "start": 167.6131989955902,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en13-4fe4ba8e.mp3",
    "dur": 6.528
   },
   {
    "text": "Hover thirty seconds, read pack current with a meter, and type in 8.2 amps. The factor is re-solved to 1.177, hover time drops to 6.3 minutes, and the predicted pack current comes out at exactly 8.2.",
    "tag": "08 \u00b7 re-fitted",
-   "start": 178.18376564979553,
+   "start": 180.22739577293396,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en14-bf16ec11.mp3",
    "dur": 15.264
   },
   {
    "text": "No wind, no forward flight, no ground effect. These are hover reference numbers, and the last word comes from a thrust stand and a flying aircraft.",
    "tag": "09 \u00b7 limits",
-   "start": 200.7092263698578,
+   "start": 202.70088863372803,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en15-cd6a7170.mp3",
    "dur": 9.816
   },
   {
    "text": "Every number on this page is pinned by the test suite. Double the RPM, and thrust must rise exactly four times, shaft power eight.",
    "tag": "10 \u00b7 checks",
-   "start": 215.00712656974792,
+   "start": 217.6949052810669,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en16-f692ea89.mp3",
    "dur": 9.144
   },
   {
    "text": "Hover thrust must match the mass you typed within 0.2 percent, hover time must fall as mass rises, and after calibration the predicted current must equal the measured one. Thirty-seven checks pass.",
    "tag": "10 \u00b7 37 checks",
-   "start": 226.16250610351562,
+   "start": 228.98630738258362,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en17-86edd4db.mp3",
    "dur": 13.896
   },
   {
    "text": "No server, no account, no install. One 40 kilobyte file, and zero network requests while it runs.",
    "tag": "11 \u00b7 one file",
-   "start": 243.54780340194702,
+   "start": 246.63944482803345,
    "voice": "/workspace/contest-board/projects/stem-for-tomorrow-2026/demo/vo-en/en18-e9dba67b.mp3",
    "dur": 7.44
   }
  ],
- "duration": 256.829402923584
+ "duration": 259.930233001709
 }

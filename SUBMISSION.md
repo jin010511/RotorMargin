@@ -77,9 +77,9 @@ The physics, code, tests and text are my own work; an AI coding assistant was us
 - Confirmation screenshot: `contest-board/projects/stem-for-tomorrow-2026/submission-confirmation.png`
 - Video demo link: **pending YouTube upload** (file above)
 
-## Demo video (English UI + English narration, recorded 2026-12-13 21:16 KST)
+## Demo video (English UI + English narration, recorded 2026-12-13 21:31 KST)
 
-- File: `contest-board/projects/stem-for-tomorrow-2026/demo/rotormargin-demo-en.mp4` — 1920×1080, 30 fps, **4 min 16 s** (rules ask for 2–5 min), H.264 + AAC
+- File: `contest-board/projects/stem-for-tomorrow-2026/demo/rotormargin-demo-en.mp4` — 1920×1080, 30 fps, **4 min 20 s** (rules ask for 2–5 min), H.264 + AAC
 - Subtitles: `demo/rotormargin-demo-en.srt`, cue sheet `demo/cues-en.json`
 - Scenes: the problem (5-inch, 6-cell) → four verdict numbers → how the model works → the ESC buck trap → mass sweep and the hover limit → 3.8 kg `NO HOVER` (1.54 N short) → camera-drone preset → measured correction (8.2 A → 1.177) → what it does not do → 37 checks → one file → end card
 - Narration: English voice (edge-tts en-US-AvaNeural); on-screen captions are timed to the voice. A 6-cell pack is spoken as "6-cell", never "six ess".

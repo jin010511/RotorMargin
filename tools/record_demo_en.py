@@ -198,7 +198,7 @@ def record():
         d.mkdir(parents=True)
 
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--disable-dev-shm-usage"])
         ctx = browser.new_context(viewport={"width": W, "height": H}, record_video_dir=str(RAW),
                                   record_video_size={"width": W, "height": H}, locale="en-US",
                                   timezone_id="Asia/Seoul", device_scale_factor=1)
