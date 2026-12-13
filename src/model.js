@@ -1,27 +1,28 @@
 /* RotorMargin — multirotor hover margin model
- * 단위: 질량 g, 길이 m, 전압 V, 전류 A, 전력 W, 시간 min
- * 모델: 블레이드 요소 계수(C_T, C_P) 근사 + 모터 정상상태 방정식 + 배터리 내부저항·Peukert.
- * 주의: ESC는 강압(buck)이므로 팩 전류와 모터 전류는 다르다. 배터리는 팩 쪽 전력으로 계산한다.
+ * Units: mass g, length m, voltage V, current A, power W, time min
+ * Model: blade-element coefficients (C_T, C_P) + steady-state motor equations + pack resistance and Peukert.
+ * Note: the ESC is a buck converter, so pack current and motor current differ. The battery is judged on pack-side power.
  */
 (function (global) {
   'use strict';
 
   var G = 9.80665;
 
-  /* 프로펠러 계수 근사값. 정지(제자리비행) 기준이며 제조사 공개 데이터가 아니라
-   * 같은 등급 프로펠러의 문헌 값 범위에서 잡은 출발값이다. 실측 보정으로 대체한다. */
+  /* Approximate propeller coefficients, for static hover. These are not manufacturer
+   * data but a starting point from the literature range for propellers of the same class;
+   * the measured calibration is what replaces them. */
   var PROPS = [
-    { id: '5x4.3x3', label: '5×4.3 3엽 (프리스타일)', diameterIn: 5.0, pitchIn: 4.3, ct: 0.100, cp: 0.060 },
-    { id: '7x3.5x3', label: '7×3.5 3엽 (롱레인지)', diameterIn: 7.0, pitchIn: 3.5, ct: 0.108, cp: 0.058 },
-    { id: '9.4x4.5', label: '9.4×4.5 2엽 (카메라 드론)', diameterIn: 9.4, pitchIn: 4.5, ct: 0.115, cp: 0.057 },
-    { id: '12x3.8', label: '12×3.8 2엽 (장시간 정찰)', diameterIn: 12.0, pitchIn: 3.8, ct: 0.120, cp: 0.059 },
-    { id: '15x5', label: '15×5 2엽 (농업용·대형)', diameterIn: 15.0, pitchIn: 5.0, ct: 0.118, cp: 0.060 },
-    { id: 'custom', label: '직접 입력', diameterIn: 0, pitchIn: 0, ct: 0.100, cp: 0.045 }
+    { id: '5x4.3x3', label: '5×4.3 3-blade (freestyle)', diameterIn: 5.0, pitchIn: 4.3, ct: 0.100, cp: 0.060 },
+    { id: '7x3.5x3', label: '7×3.5 3-blade (long range)', diameterIn: 7.0, pitchIn: 3.5, ct: 0.108, cp: 0.058 },
+    { id: '9.4x4.5', label: '9.4×4.5 2-blade (camera drone)', diameterIn: 9.4, pitchIn: 4.5, ct: 0.115, cp: 0.057 },
+    { id: '12x3.8', label: '12×3.8 2-blade (long endurance)', diameterIn: 12.0, pitchIn: 3.8, ct: 0.120, cp: 0.059 },
+    { id: '15x5', label: '15×5 2-blade (agricultural, large)', diameterIn: 15.0, pitchIn: 5.0, ct: 0.118, cp: 0.060 },
+    { id: 'custom', label: 'Custom', diameterIn: 0, pitchIn: 0, ct: 0.100, cp: 0.045 }
   ];
 
   function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
-  /* ISA 표준대기: 고도와 기온에서 공기밀도(kg/m³) */
+  /* ISA standard atmosphere: air density (kg/m³) from altitude and temperature */
   function airDensity(altitudeM, tempC) {
     var T0 = 288.15, L = 0.0065, p0 = 101325, R = 287.058;
     var h = Math.max(0, Math.min(altitudeM, 11000));
@@ -77,12 +78,12 @@
     out.cpScale = clamp(out.cpScale, 0.3, 3.0);
     out.ct = clamp(out.ct, 0.02, 0.25);
     out.cp = clamp(out.cp, 0.01, 0.12);
-    /* 셀당 평균 방전 전압 3.7 V */
+    /* 3.7 V average discharge voltage per cell */
     out.packVoltage = out.cells * 3.7;
     return out;
   }
 
-  /* 회전수에서 모터 한 개의 상태 */
+  /* One motor's state at a given angular speed */
   function atOmega(inp, rho, omega) {
     var D = inp.diameterIn * 0.0254;
     var n = omega / (2 * Math.PI);
@@ -97,7 +98,7 @@
              omega: omega, rpm: n * 60 };
   }
 
-  /* 주어진 스로틀에서 정상상태 회전수. V_motor = σ·η_esc·V_pack */
+  /* Steady-state angular speed at a given throttle. V_motor = σ·η_esc·V_pack */
   function omegaAtThrottle(inp, rho, sigma, vPack) {
     var ke = 60 / (2 * Math.PI * inp.kv);
     var eta = inp.escEfficiency;
@@ -115,13 +116,13 @@
     return (lo + hi) / 2;
   }
 
-  /* 팩 쪽 전기 출력과 팩 전류. ESC 손실과 모터 동손을 포함한다. */
+  /* Pack-side electrical power and pack current, including ESC loss and motor copper loss. */
   function packLoad(inp, state, vOC) {
-    var motorInputW = state.vMotor * state.current;            /* 모터 단자 입력 */
+    var motorInputW = state.vMotor * state.current;            /* motor terminal input */
     var totalW = motorInputW / inp.escEfficiency * inp.motors + inp.avionicsW;
     var rPack = inp.cells * inp.cellMilliOhm / 1000;
     var current = totalW / Math.max(vOC, 1e-6);
-    for (var i = 0; i < 4; i++) {                              /* 내부저항 강하 반영 */
+    for (var i = 0; i < 4; i++) {                              /* fold in the internal-resistance sag */
       var vUnder = vOC - current * rPack;
       current = totalW / Math.max(vUnder, 1e-6);
     }
@@ -130,7 +131,7 @@
              motorInputW: motorInputW };
   }
 
-  /* 목표 추력(모터 1개)까지의 스로틀. 팩 전압 강하를 2회 반복해 맞춘다. */
+  /* Throttle needed for the target per-motor thrust. The pack sag is iterated to a fixed point. */
   function stateForThrust(inp, rho, thrustPerMotor) {
     var vOC = inp.packVoltage;
     var vGuess = vOC;
@@ -154,7 +155,7 @@
     return { feasible: true, shortfall: 0, state: state, sigma: sigma };
   }
 
-  /* 1C보다 큰 전류로 뽑을 때의 실제 방전 용량 */
+  /* Actual usable capacity when the pack is discharged above 1C */
   function usableCapacityAh(inp, packCurrentA) {
     var nominalAh = inp.capacityMah / 1000;
     var cRate = packCurrentA > 0 ? packCurrentA / nominalAh : 0;
@@ -188,8 +189,8 @@
       out.enduranceMin = null;
       out.fom = null;
       out.climbCeiling = null;
-      out.warnings.push('만충 전압으로도 정지비행 추력이 모자랍니다. 부족한 추력 ' +
-        (out.shortfallN * inp.motors).toFixed(2) + ' N — 프로펠러를 키우거나 Kv를 높이거나 무게를 줄여야 합니다.');
+      out.warnings.push('Not enough thrust to hover even at full-charge voltage. Short by ' +
+        (out.shortfallN * inp.motors).toFixed(2) + ' N of thrust — fit a bigger propeller, raise Kv, or take mass out.');
       return out;
     }
 
@@ -200,8 +201,9 @@
     var capacityAh = usableCapacityAh(inp, load.current);
     var endurance = capacityAh / load.current * 60;
 
-    /* 동력 제한 상승 상한: 모멘텀 이론에서 필요 축동력이 최대 축동력과 같아지는 상승률.
-     * 실제 상승률은 기체 항력·자세 한계로 이보다 낮으므로 UI에서도 '상한'으로 표기한다. */
+    /* Power-limited climb ceiling: the climb rate at which the shaft power that momentum
+     * theory needs equals the maximum shaft power. Real climb is lower, limited by airframe
+     * drag and attitude, so the UI calls it a ceiling. */
     var areaOne = Math.PI * Math.pow(inp.diameterIn * 0.0254 / 2, 2);
     var vi0 = Math.sqrt(thrustPerMotor / (2 * rho * areaOne));
     var profileW = Math.max(0, hover.state.shaft - thrustPerMotor * vi0);
@@ -233,33 +235,33 @@
     out.avionicsShare = inp.avionicsW / load.watts;
 
     if (out.hoverThrottle >= 0.75) {
-      out.warnings.push('정지비행 스로틀이 ' + Math.round(out.hoverThrottle * 100) +
-        '%입니다. 상승과 자세 제어에 쓸 몫이 거의 없습니다.');
+      out.warnings.push('Hover throttle is ' + Math.round(out.hoverThrottle * 100) +
+        '%. Almost nothing is left for climb and attitude control.');
     } else if (out.hoverThrottle >= 0.6) {
-      out.warnings.push('정지비행 스로틀 ' + Math.round(out.hoverThrottle * 100) +
-        '% — 바람이 불면 스로틀이 먼저 한계에 닿습니다.');
+      out.warnings.push('Hover throttle ' + Math.round(out.hoverThrottle * 100) +
+        '% — a gust will find the throttle limit first.');
     }
     if (out.cRate >= 20) {
-      out.warnings.push('방전율 ' + out.cRate.toFixed(0) + 'C. 배터리 온도와 수명을 먼저 보세요.');
+      out.warnings.push('Discharge rate ' + out.cRate.toFixed(0) + 'C. Check pack temperature and cycle life before anything else.');
     } else if (out.cRate >= 12) {
-      out.warnings.push('방전율 ' + out.cRate.toFixed(0) + 'C — 셀의 연속 방전 한계를 확인하세요.');
+      out.warnings.push('Discharge rate ' + out.cRate.toFixed(0) + 'C — check the continuous discharge rating of the cell.');
     }
     if (out.fom > 0.85 || out.fom < 0.35) {
-      out.warnings.push('효율 지수(FoM) ' + out.fom.toFixed(2) +
-        '는 이 프로펠러 계수로는 나오기 어려운 값입니다. 실측 보정을 권합니다.');
+      out.warnings.push('Figure of merit ' + out.fom.toFixed(2) +
+        ' is hard to reach with these propeller coefficients. A measured calibration is recommended.');
     }
     if (endurance < 4) {
-      out.warnings.push('정지비행 ' + endurance.toFixed(1) +
-        '분은 착륙 예비를 빼면 임무 시간이 1~2분이라는 뜻입니다.');
+      out.warnings.push('A hover of ' + endurance.toFixed(1) +
+        ' minutes leaves one or two minutes of mission time once the landing reserve comes out.');
     }
 
-    out.notes.push('공기밀도 ' + rho.toFixed(3) + ' kg/m³ (고도 ' + inp.altitudeM + ' m, 기온 ' + inp.tempC + '°C)');
-    out.notes.push('정지비행 ' + Math.round(out.hoverRpm) + ' rpm · 모터 1개 ' + out.motorCurrent.toFixed(2) +
-      ' A · 팩 ' + out.packCurrent.toFixed(1) + ' A');
-    out.notes.push('축동력 ' + shaftTotalW.toFixed(0) + ' W · 팩 입력 ' + load.watts.toFixed(0) + ' W · 부하 시 팩 전압 ' +
+    out.notes.push('Air density ' + rho.toFixed(3) + ' kg/m³ (altitude ' + inp.altitudeM + ' m, ' + inp.tempC + '°C)');
+    out.notes.push('Hover ' + Math.round(out.hoverRpm) + ' rpm · per motor ' + out.motorCurrent.toFixed(2) +
+      ' A · pack ' + out.packCurrent.toFixed(1) + ' A');
+    out.notes.push('Shaft power ' + shaftTotalW.toFixed(0) + ' W · pack input ' + load.watts.toFixed(0) + ' W · pack voltage under load ' +
       load.vUnderLoad.toFixed(1) + ' V');
-    out.notes.push('사용 가능 용량 ' + Math.round(capacityAh * 1000) + ' mAh (규격 ' + inp.capacityMah +
-      ' mAh · 잔량 ' + Math.round(inp.usableFraction * 100) + '% · Peukert ' + inp.peukert.toFixed(2) + ')');
+    out.notes.push('Usable capacity ' + Math.round(capacityAh * 1000) + ' mAh (rated ' + inp.capacityMah +
+      ' mAh · usable fraction ' + Math.round(inp.usableFraction * 100) + '% · Peukert ' + inp.peukert.toFixed(2) + ')');
     return out;
   }
 
@@ -268,12 +270,12 @@
     var rho = airDensity(inp.altitudeM, inp.tempC);
     var thrustPerMotor = (inp.massG / 1000 * G) / inp.motors;
     var hover = stateForThrust(inp, rho, thrustPerMotor);
-    /* 목표 추력을 넘겨 100% 스로틀 상태를 얻는다 */
+    /* Ask for more thrust than the target to get the 100% throttle state */
     var max = stateForThrust(inp, rho, 1e9);
     return summary(inp, rho, thrustPerMotor, hover, max);
   }
 
-  /* 실측 정지비행 팩 전류에 C_P 배율 하나를 맞춘다 */
+  /* Fit the single C_P multiplier to a measured hover pack current */
   function calibrate(raw, measuredPackCurrent) {
     var lo = 0.3, hi = 3.0, found = false;
     for (var i = 0; i < 60; i++) {

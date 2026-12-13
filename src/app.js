@@ -58,34 +58,34 @@
     var verdict = $('verdict');
     var box = $('verdictBox');
 
-    var cls = 'is-no', title = '이 조합으로는 정지비행이 안 됩니다', tag = 'NO HOVER';
+    var cls = 'is-no', title = 'No Hover With This Configuration', tag = 'NO HOVER';
     if (r.feasible) {
       var thr = r.hoverThrottle;
-      if (thr < 0.6 && r.enduranceMin >= 4) { cls = 'is-ok'; title = '정지비행 여유 있음'; tag = 'FLY'; }
-      else { cls = 'is-warn'; title = '정지비행은 되지만 여유가 얇음'; tag = 'WATCH'; }
+      if (thr < 0.6 && r.enduranceMin >= 4) { cls = 'is-ok'; title = 'Hover Margin Sufficient'; tag = 'FLY'; }
+      else { cls = 'is-warn'; title = 'Hover Possible — Thin Margin'; tag = 'WATCH'; }
     }
     verdict.className = 'verdict ' + cls;
     box.textContent = title;
     $('verdictTag').textContent = tag;
 
-    $('mEndurance').innerHTML = r.feasible ? fmt(r.enduranceMin, 1) + '<span>분</span>' : '—';
+    $('mEndurance').innerHTML = r.feasible ? fmt(r.enduranceMin, 1) + '<span>min</span>' : '—';
     $('mThrottle').innerHTML = r.feasible ? Math.round(r.hoverThrottle * 100) + '<span>%</span>' : '—';
-    $('mTw').innerHTML = fmt(r.twRatio, 2) + '<span>배</span>';
+    $('mTw').innerHTML = fmt(r.twRatio, 2) + '<span>×</span>';
     $('mMargin').innerHTML = r.maxHoverMassG ? fmt(r.maxHoverMassG / 1000, 2) + '<span>kg</span>' : '—';
 
     var rows = [
-      ['정지비행 회전수', r.hoverRpm ? Math.round(r.hoverRpm) + ' rpm' : '—'],
-      ['모터 1개 전류', r.motorCurrent !== null ? fmt(r.motorCurrent, 2) + ' A' : '—'],
-      ['팩 전류(부하 시)', r.packCurrent !== null ? fmt(r.packCurrent, 1) + ' A' : '—'],
-      ['방전율', r.cRate !== undefined ? fmt(r.cRate, 1) + ' C' : '—'],
-      ['축동력 합계', r.shaftTotalW ? fmt(r.shaftTotalW, 0) + ' W' : '—'],
-      ['팩 입력', r.hoverPowerW ? fmt(r.hoverPowerW, 0) + ' W' : '—'],
-      ['효율 지수 FoM', r.fom ? fmt(r.fom, 2) : '—'],
-      ['사용 가능 용량', r.usableAh ? Math.round(r.usableAh * 1000) + ' mAh' : '—'],
-      ['최대 추력비', fmt(r.twRatio, 2) + ' : 1'],
-      ['최대 스로틀 팩 전류', r.maxPackCurrent ? fmt(r.maxPackCurrent, 1) + ' A' : '—'],
-      ['항전장비 비중', r.avionicsShare !== undefined ? Math.round(r.avionicsShare * 100) + '%' : '—'],
-      ['공기밀도', fmt(r.rho, 3) + ' kg/m³']
+      ['Hover RPM', r.hoverRpm ? Math.round(r.hoverRpm) + ' rpm' : '—'],
+      ['Per-motor current', r.motorCurrent !== null ? fmt(r.motorCurrent, 2) + ' A' : '—'],
+      ['Pack current (under load)', r.packCurrent !== null ? fmt(r.packCurrent, 1) + ' A' : '—'],
+      ['Discharge rate', r.cRate !== undefined ? fmt(r.cRate, 1) + ' C' : '—'],
+      ['Shaft power, total', r.shaftTotalW ? fmt(r.shaftTotalW, 0) + ' W' : '—'],
+      ['Pack input', r.hoverPowerW ? fmt(r.hoverPowerW, 0) + ' W' : '—'],
+      ['Figure of merit (FoM)', r.fom ? fmt(r.fom, 2) : '—'],
+      ['Usable capacity', r.usableAh ? Math.round(r.usableAh * 1000) + ' mAh' : '—'],
+      ['Max thrust-to-weight', fmt(r.twRatio, 2) + ' : 1'],
+      ['Pack current at full throttle', r.maxPackCurrent ? fmt(r.maxPackCurrent, 1) + ' A' : '—'],
+      ['Avionics share', r.avionicsShare !== undefined ? Math.round(r.avionicsShare * 100) + '%' : '—'],
+      ['Air density', fmt(r.rho, 3) + ' kg/m³']
     ];
     var detail = $('detailRows');
     detail.innerHTML = rows.map(function (row) {
@@ -95,10 +95,10 @@
     var alerts = $('alerts');
     var list = r.warnings.slice();
     if (r.feasible && r.powerMargin !== undefined && r.powerMargin < 0.25) {
-      list.push('최대 추력까지의 동력 여유가 ' + Math.round(r.powerMargin * 100) + '%뿐입니다. 상승 중 스로틀 포화를 확인하세요.');
+      list.push('Only ' + Math.round(r.powerMargin * 100) + '% of the power headroom to max thrust is left. Watch for throttle saturation in the climb.');
     }
     alerts.innerHTML = list.map(function (w) {
-      var bad = /불가|모자랍|거의 없|먹통/.test(w);
+      var bad = /no hover|not enough|short by|almost nothing/i.test(w);
       return '<li' + (bad ? ' class="bad"' : '') + '>' + w + '</li>';
     }).join('');
 
@@ -137,11 +137,11 @@
       ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
       ctx.fillText(val.toFixed(1), 6, yy + 4);
     }
-    ctx.fillText('분', padL - 18, padT - 6);
+    ctx.fillText('min', padL - 22, padT - 6);
     ctx.fillText(Math.round(from) + ' g', padL, h - 12);
     ctx.fillText(Math.round(to) + ' g', w - padR - 40, h - 12);
 
-    /* 곡선: 비행 가능 구간은 실선, 불가 구간은 점선 */
+    /* Curve: solid while it flies, broken once hover is impossible */
     ctx.lineWidth = 2.4;
     ctx.strokeStyle = '#0e7c6b';
     ctx.beginPath();
@@ -153,19 +153,19 @@
     });
     ctx.stroke();
 
-    /* 현재 무게 지점 */
+    /* current mass marker */
     if (r.feasible) {
       var mx = x(base.massG), my = y(r.enduranceMin);
       ctx.fillStyle = '#a8411c';
       ctx.beginPath(); ctx.arc(mx, my, 5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#17211f';
       ctx.font = '600 12px ui-monospace, monospace';
-      var label = fmt(r.enduranceMin, 1) + '분 @ ' + Math.round(base.massG) + 'g';
+      var label = fmt(r.enduranceMin, 1) + ' min @ ' + Math.round(base.massG) + 'g';
       var lx = Math.min(mx + 10, w - padR - ctx.measureText(label).width);
       ctx.fillText(label, Math.max(padL + 4, mx - 10 - ctx.measureText(label).width), my - 10);
     }
 
-    /* 호버 불가 경계선 */
+    /* hover limit line */
     var boundary = series.filter(function (p) { return p.feasible; });
     if (boundary.length && boundary.length < series.length) {
       var last = boundary[boundary.length - 1].x;
@@ -175,13 +175,13 @@
       ctx.setLineDash([]);
       ctx.fillStyle = '#a8411c';
       ctx.font = '11px ui-monospace, monospace';
-      ctx.fillText('호버 한계 ' + Math.round(last) + 'g', Math.min(x(last) + 6, w - 110), padT + 12);
+      ctx.fillText('Hover limit ' + Math.round(last) + 'g', Math.min(x(last) + 6, w - 110), padT + 12);
     }
   }
 
   function applyPreset(name) {
     writeInputs(PRESETS[name]);
-    /* 프리셋의 프로펠러는 목록의 값과 다를 수 있으므로 직접 입력으로 표시한다 */
+    /* A preset propeller may not match a list entry, so it is shown as Custom */
     $('propSelect').value = 'custom';
     render();
   }
@@ -190,16 +190,16 @@
     var measured = Number($('measuredCurrent').value);
     var out = $('calibOut');
     if (!isFinite(measured) || measured <= 0) {
-      out.textContent = '실측 팩 전류를 A 단위로 적어 주세요.';
+      out.textContent = 'Enter the measured pack current in amps.';
       return;
     }
     var res = RM.calibrate(readInputs(), measured);
-    if (!res) { out.textContent = '이 제원으로는 맞출 수 없습니다. 계수를 직접 조정해 보세요.'; return; }
+    if (!res) { out.textContent = 'These specs cannot be fitted. Adjust the coefficients by hand.'; return; }
     $('cpScale').value = res.cpScale.toFixed(3);
     var r = render();
-    out.textContent = 'C_P 배율을 ' + res.cpScale.toFixed(3) + '로 맞췄습니다. 예측 팩 전류 ' +
-      res.predictedCurrent.toFixed(1) + ' A → 정지비행 ' + (r.feasible ? r.enduranceMin.toFixed(1) : '—') +
-      '분. 이 배율은 메모리에 남지 않으니, 쓸 때는 값을 적어 두세요.';
+    out.textContent = 'C_P scale set to ' + res.cpScale.toFixed(3) + '. Predicted pack current ' +
+      res.predictedCurrent.toFixed(1) + ' A → hover ' + (r.feasible ? r.enduranceMin.toFixed(1) : '—') +
+      ' min. The scale is not saved anywhere, so write the value down if you want to keep it.';
   }
 
   function init() {

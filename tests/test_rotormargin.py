@@ -49,7 +49,7 @@ def main() -> int:
           out.rhoHigh = RM.airDensity(2500, 15);
           out.rhoHot = RM.airDensity(0, 40);
 
-          // 추력은 회전수의 제곱, 축동력은 세제곱에 비례해야 한다
+          // thrust must follow rpm squared, shaft power rpm cubed
           const base = RM.solve(presets.freestyle).inputs;
           const st = (omega) => {
             const rho = RM.airDensity(base.altitudeM, base.tempC);
@@ -65,14 +65,14 @@ def main() -> int:
           out.heavy = RM.solve(presets.heavy);
           out.overMass = RM.solve(Object.assign({}, presets.freestyle, {massG: 4000}));
 
-          // 무게를 늘리면 정지비행 시간이 줄어야 한다
+          // more mass must mean less hover time
           out.sweep = RM.sweep(presets.freestyle, 'massG', 500, 1200, 7);
-          // 용량을 두 배로
+          // double the capacity
           out.bigBattery = RM.solve(Object.assign({}, presets.freestyle, {capacityMah: 2600}));
-          // Peukert: 같은 팩을 큰 전류로 쓰는 3kg 기체
+          // Peukert: a heavier build pulling harder on the same pack
           out.peukertA = RM.solve(Object.assign({}, presets.camera, {massG: 2000}));
           out.peukertB = RM.solve(Object.assign({}, presets.camera, {massG: 2100}));
-          // 실측 보정: 12.4 A 에 맞춘 뒤 예측값이 그 값이어야 한다
+          // calibration: fit to 12.4 A, then the prediction must be that value
           out.calib = RM.calibrate(presets.freestyle, 12.4);
           out.det1 = JSON.stringify(RM.solve(presets.camera).enduranceMin);
           out.det2 = JSON.stringify(RM.solve(presets.camera).enduranceMin);
@@ -80,69 +80,69 @@ def main() -> int:
         }""")
 
         print("model")
-        check("해수면 15°C 공기밀도 1.225 근처", abs(m["rhoSea"] - 1.225) < 0.01, m["rhoSea"])
-        check("고도가 높으면 밀도가 낮다", m["rhoHigh"] < m["rhoSea"] * 0.85, m["rhoHigh"])
-        check("기온이 높으면 밀도가 낮다", m["rhoHot"] < m["rhoSea"], m["rhoHot"])
-        check("회전수 2배 → 추력 4배", abs(m["sq"] - 4.0) < 1e-6, m["sq"])
-        check("회전수 2배 → 축동력 8배", abs(m["cube"] - 8.0) < 1e-6, m["cube"])
+        check("sea-level air density at 15 C is near 1.225", abs(m["rhoSea"] - 1.225) < 0.01, m["rhoSea"])
+        check("density falls with altitude", m["rhoHigh"] < m["rhoSea"] * 0.85, m["rhoHigh"])
+        check("density falls as the air gets hotter", m["rhoHot"] < m["rhoSea"], m["rhoHot"])
+        check("double the rpm, quadruple the thrust", abs(m["sq"] - 4.0) < 1e-6, m["sq"])
+        check("double the rpm, eight times the shaft power", abs(m["cube"] - 8.0) < 1e-6, m["cube"])
 
         five = m["five"]
-        check("수직 추력 = 중량 (5인치)", abs(five["thrustPerMotor"] * 4 / 9.80665 - 0.650) < 0.002,
+        check("hover thrust equals weight (5-inch)", abs(five["thrustPerMotor"] * 4 / 9.80665 - 0.650) < 0.002,
               five["thrustPerMotor"] * 4 / 9.80665)
-        check("5인치 프리셋은 정지비행 가능", five["feasible"])
-        check("5인치 스로틀 25~60%", 0.25 < five["hoverThrottle"] < 0.60, five["hoverThrottle"])
-        check("5인치 효율지수 0.35~0.85", 0.35 < five["fom"] < 0.85, five["fom"])
-        check("5인치 정지비행 4~14분", 4 < five["enduranceMin"] < 14, five["enduranceMin"])
-        check("최대추력 > 정지추력", five["maxThrustPerMotor"] > five["thrustPerMotor"])
+        check("the 5-inch preset can hover", five["feasible"])
+        check("5-inch hover throttle between 25 and 60 percent", 0.25 < five["hoverThrottle"] < 0.60, five["hoverThrottle"])
+        check("5-inch figure of merit between 0.35 and 0.85", 0.35 < five["fom"] < 0.85, five["fom"])
+        check("5-inch hover time between 4 and 14 minutes", 4 < five["enduranceMin"] < 14, five["enduranceMin"])
+        check("max thrust exceeds hover thrust", five["maxThrustPerMotor"] > five["thrustPerMotor"])
 
         cam = m["cam"]
-        check("1.4kg 카메라 드론 12~30분", 12 < cam["enduranceMin"] < 30, cam["enduranceMin"])
-        check("카메라 드론 T/W 2~6", 2 < cam["twRatio"] < 6, cam["twRatio"])
-        check("축동력 < 팩 입력 (손실 반영)", five["shaftTotalW"] < five["hoverPowerW"] + 1e-6,
+        check("1.4 kg camera drone hovers 12 to 30 minutes", 12 < cam["enduranceMin"] < 30, cam["enduranceMin"])
+        check("camera drone thrust-to-weight between 2 and 6", 2 < cam["twRatio"] < 6, cam["twRatio"])
+        check("shaft power stays below pack input (losses included)", five["shaftTotalW"] < five["hoverPowerW"] + 1e-6,
               (five["shaftTotalW"], five["hoverPowerW"]))
-        check("모터 전류 합 ≠ 팩 전류 (강압)", abs(five["motorCurrent"] * 4 - five["packCurrent"]) > 1.0,
+        check("summed motor current differs from pack current (buck)", abs(five["motorCurrent"] * 4 - five["packCurrent"]) > 1.0,
               (five["motorCurrent"] * 4, five["packCurrent"]))
 
         heavy = m["heavy"]
-        check("4.2kg·15인치 농업용 T/W > 1.6", heavy["twRatio"] > 1.6, heavy["twRatio"])
-        check("3kg을 5인치 4S에 얹으면 불가", m["overMass"]["feasible"] is False)
-        check("불가일 때 부족 추력을 N으로 알려준다", m["overMass"]["shortfallN"] > 0, m["overMass"]["shortfallN"])
-        check("불가일 때 정지비행 시간은 null", m["overMass"]["enduranceMin"] is None)
+        check("4.2 kg 15-inch heavy lift thrust-to-weight above 1.6", heavy["twRatio"] > 1.6, heavy["twRatio"])
+        check("3 kg on the 5-inch 4-cell build does not hover", m["overMass"]["feasible"] is False)
+        check("the infeasible case reports the shortfall in newtons", m["overMass"]["shortfallN"] > 0, m["overMass"]["shortfallN"])
+        check("the infeasible case leaves hover time null", m["overMass"]["enduranceMin"] is None)
 
         sweep = m["sweep"]
         mono = all(sweep[i + 1]["endurance"] <= sweep[i]["endurance"] + 1e-9
                    for i in range(len(sweep) - 1) if sweep[i + 1]["feasible"] and sweep[i]["feasible"])
-        check("무게가 늘면 정지비행 시간이 줄어든다", mono,
+        check("hover time falls as mass rises", mono,
               [(round(s["x"]), round(s["endurance"], 2)) for s in sweep])
-        check("용량 2배 → 시간 1.8~2.1배",
+        check("double the capacity, 1.8 to 2.1 times the time",
               1.75 < m["bigBattery"]["enduranceMin"] / five["enduranceMin"] < 2.15,
               m["bigBattery"]["enduranceMin"] / five["enduranceMin"])
-        check("Peukert: 무거운 쪽 시간당 효율이 더 나쁘다",
+        check("Peukert: the heavier build gets less usable capacity per rated amp-hour",
               m["peukertA"]["usableAh"] / m["peukertA"]["inputs"]["capacityMah"] >
               m["peukertB"]["usableAh"] / m["peukertB"]["inputs"]["capacityMah"])
 
         calib = m["calib"]
-        check("보정 후 예측 팩 전류 = 실측값", abs(calib["predictedCurrent"] - 12.4) < 0.06, calib["predictedCurrent"])
-        check("보정 배율이 0.3~3 범위 안", 0.3 <= calib["cpScale"] <= 3.0, calib["cpScale"])
-        check("같은 입력은 같은 출력", m["det1"] == m["det2"], (m["det1"], m["det2"]))
+        check("after calibration the predicted pack current equals the measurement", abs(calib["predictedCurrent"] - 12.4) < 0.06, calib["predictedCurrent"])
+        check("the fitted scale stays within 0.3 and 3", 0.3 <= calib["cpScale"] <= 3.0, calib["cpScale"])
+        check("the same inputs give the same output", m["det1"] == m["det2"], (m["det1"], m["det2"]))
 
         print("page")
         verdict_ok = page.inner_text("#verdictBox")
-        check("첫 화면 판정 문구가 있다", len(verdict_ok) > 4, verdict_ok)
+        check("the first screen carries a verdict", len(verdict_ok) > 4, verdict_ok)
 
         page.fill("#massG", "4000")
         page.dispatch_event("#massG", "input")
         page.wait_for_timeout(120)
-        check("무게를 올리면 판정이 바뀐다", page.inner_text("#verdictBox") != verdict_ok,
+        check("raising the mass changes the verdict", page.inner_text("#verdictBox") != verdict_ok,
               page.inner_text("#verdictBox"))
-        check("불가 판정에 경고가 붙는다", page.locator("#alerts li").count() >= 1)
-        check("불가 판정의 태그는 NO HOVER", page.inner_text("#verdictTag") == "NO HOVER",
+        check("the infeasible verdict carries a warning", page.locator("#alerts li").count() >= 1)
+        check("the infeasible verdict tag is NO HOVER", page.inner_text("#verdictTag") == "NO HOVER",
               page.inner_text("#verdictTag"))
 
         page.click("[data-preset='camera']")
         page.wait_for_timeout(120)
-        check("프리셋을 누르면 질량이 1400g", page.input_value("#massG") == "1400", page.input_value("#massG"))
-        check("프리셋 → 결과가 숫자로 채워진다", page.inner_text("#mEndurance").strip().startswith(("1", "2")))
+        check("the camera preset fills mass with 1400 g", page.input_value("#massG") == "1400", page.input_value("#massG"))
+        check("the preset fills the results with numbers", page.inner_text("#mEndurance").strip().startswith(("1", "2")))
 
         blank = page.evaluate("""() => {
           const c = document.getElementById('chart');
@@ -152,7 +152,7 @@ def main() -> int:
           for (let i = 3; i < d.length; i += 4) { if (d[i] > 0) painted++; }
           return painted / (d.length / 4);
         }""")
-        check("차트가 실제로 그려진다", blank > 0.02, blank)
+        check("the chart actually paints", blank > 0.02, blank)
 
         labels = page.evaluate("""() => {
           const ids = ['massG','motors','diameterIn','pitchIn','kv','rmMilliOhm','i0','cells','capacityMah','ct','cp'];
@@ -161,10 +161,10 @@ def main() -> int:
             return !document.querySelector('label[for="' + id + '"]');
           });
         }""")
-        check("모든 입력에 label이 붙어 있다", labels == [], labels)
+        check("every input has a label", labels == [], labels)
 
         no_net = page.evaluate("() => performance.getEntriesByType('resource').filter(r => r.name.startsWith('http')).length")
-        check("페이지 안에서 네트워크 요청 0건", no_net == 0 and len(net) == 0, (no_net, net[:3]))
+        check("zero network requests from the page", no_net == 0 and len(net) == 0, (no_net, net[:3]))
 
         browser.close()
 
@@ -173,10 +173,10 @@ def main() -> int:
     dist = ROOT / "dist" / "index.html"
     size_kb = dist.stat().st_size / 1024
     text = dist.read_text(encoding="utf-8")
-    check("단일 파일 120KB 이하", size_kb < 120, size_kb)
+    check("the single file stays under 120 KB", size_kb < 120, size_kb)
     urls = sorted(set(u for u in __import__("re").findall(r"https?://[^\"' )]+", text) if not u.startswith("http://www.w3.org/")))
-    check("외부 스크립트·폰트·이미지 없음", urls == [] and ("https://cdn" not in text), urls)
-    check("모델·앱이 실제로 인라인됨", ("RM.solve" in text) and ("RotorMargin" in text))
+    check("no external script, font or image", urls == [] and ("https://cdn" not in text), urls)
+    check("model and app are inlined into the file", ("RM.solve" in text) and ("RotorMargin" in text))
 
     print()
     if FAILS:

@@ -1,79 +1,81 @@
 # RotorMargin
 
-프로펠러·모터·배터리 조합이 실제로 뜨는지, 몇 분 뜨는지, 어디서 먼저 한계에 닿는지를 사기 전에 계산하는 브라우저 도구입니다. 설치도, 계정도, 서버도 없습니다.
+A browser tool that works out, before you buy anything, whether a propeller, motor and battery combination actually lifts, for how many minutes, and which limit it reaches first. No install, no account, no server.
 
-- 라이브: https://jin010511.github.io/RotorMargin/
-- 출품: STEM For Tomorrow 2026 (Devpost) · 개인 참가
-- 단일 파일: `dist/index.html` 40 KB, 실행 중 네트워크 요청 0건
+- Live: https://jin010511.github.io/RotorMargin/
+- Entry: STEM For Tomorrow 2026 (Devpost) · solo
+- Single file: `dist/index.html`, 40 KB, zero network requests while it runs
+- Demo (English, 1920×1080): `demo/rotormargin-demo-en.mp4`
 
-## 왜 만들었나
+## Why it exists
 
-학생 팀이 5인치 프레임에 6S 배터리를 얹을지, 7인치로 늘릴지 고민할 때 실제로 확인해야 하는 숫자는 네 개입니다. 뜨는가(T/W), 몇 분 뜨는가, 정지비행 스로틀이 몇 %인가, 어디서 먼저 한계에 닿는가. 카페 글이나 제조사 표에는 이 네 개가 한꺼번에 나오지 않고, 나와도 내 기체 무게·내 배터리 상태 기준이 아닙니다.
+When a student team is deciding whether to hang a 6-cell pack on a 5-inch frame or stretch to 7 inches, four numbers are what actually matter: does it have the thrust-to-weight to hover, how many minutes does it hover, what throttle fraction hover eats, and which limit it hits first. Forum posts and datasheets do not give all four at once, and when they do, they are not computed for *this* airframe and *this* pack.
 
-계산 자체는 어렵지 않습니다. 프로펠러 추력은 회전수의 제곱, 축동력은 세제곱으로 늘고, 모터는 그 회전수를 전압에서 얻고, 배터리는 부하가 크면 내부저항만큼 전압이 떨어집니다. 어려운 것은 이 세 관계를 **동시에** 만족하는 한 점을 찾는 일이고, 그 점이 최대 스로틀보다 위에 있으면 그 조합은 뜨지 않습니다.
+The arithmetic is not hard. Propeller thrust rises with the square of RPM, shaft power with the cube, a motor gets its RPM from voltage, and a pack sags under load by its internal resistance. The hard part is finding the one point that satisfies all three relations **at the same time**. If that point sits above full throttle, the combination does not hover.
 
-## 무엇을 하는가
+## What it does
 
-- **판정**: `FLY` / `WATCH` / `NO HOVER`. 정지비행 스로틀 75% 이상이면 "뜨긴 하지만 자세 제어 몫이 없다"로 보수적으로 봅니다.
-- **정지비행 시간**: 팩 전류로 계산하고 발열·내부저항·Peukert 손실을 반영합니다. 잔량 0.8은 착륙 예비를 남긴 값입니다.
-- **최대 호버 중량**: 이 추진계로 뜰 수 있는 무게의 상한. 무게를 늘려 가며 어디서 멈추는지 곡선으로 보여 줍니다.
-- **실측 보정**: 실기에서 30초 정지비행하고 전류계로 읽은 팩 전류를 넣으면, 프로펠러 계수(C<sub>P</sub>)를 그 기체에 맞게 다시 맞춥니다. 문헌 계수의 오차를 현장 데이터로 덮는 것이 이 도구의 핵심입니다.
-- **경고**: 스로틀 여유, 방전율, 효율 지수(FoM) 이상값, 4분 미만의 비행 시간.
+- **Verdict:** `FLY` / `WATCH` / `NO HOVER`. Above 75% hover throttle it is treated conservatively — it flies, but there is nothing left for attitude control.
+- **Hover time:** computed from pack current, with heating, internal resistance and Peukert loss included. A usable fraction of 0.8 keeps a landing reserve.
+- **Max hover mass:** the heaviest airframe this propulsion set can hold, plus a curve of hover time against mass that shows where it stops.
+- **Measured calibration:** hover for 30 seconds, read pack current with a meter, type it in, and the propeller coefficient (C<sub>P</sub>) is re-fitted to that airframe. Covering the error in literature coefficients with one field reading is the point of the tool.
+- **Warnings:** throttle headroom, discharge rate against cell limits, a figure of merit outside the physically plausible band, hover time under four minutes.
 
-## 계산 구조
-
-```
-추력          T = C_T · ρ · n² · D⁴
-축동력        P_shaft = C_P · ρ · n³ · D⁵
-모터          V_motor = K_e · ω + I · R_m ,   I = Q/K_t + I₀
-ESC·배터리    V_motor = σ · η_ESC · (V_oc − I_pack · R_pack)
-정지비행 시간  t = 용량 × 잔량 × Peukert 감쇠 ÷ I_pack
-```
-
-주어진 스로틀 σ에서 전압 방정식을 만족하는 ω를 이분법으로 찾고, 그 ω의 추력이 중량을 받치는 σ를 다시 이분법으로 찾습니다. ESC가 강압이므로 모터 전류와 팩 전류를 따로 계산합니다(모터 전류 4개를 더한 값이 팩 전류가 아닙니다).
-
-공기밀도는 ISA 표준대기에서 고도와 기온으로 계산합니다.
-
-## 검증
-
-`python3 tests/test_rotormargin.py` — **32개 검사 전부 통과**. 검사는 값이 아니라 관계를 봅니다.
-
-- 회전수 2배 → 추력 정확히 4배, 축동력 정확히 8배
-- 정지비행 시 모터 추력 합 = 기체 중량 (±0.2%)
-- 무게를 늘리면 정지비행 시간이 단조 감소
-- 용량 2배 → 시간 1.75~2.15배
-- Peukert: 큰 전류로 쓰는 쪽의 사용 가능 용량 비율이 더 낮다
-- 실측 보정 후 예측 팩 전류 = 입력한 실측값 (±0.06 A)
-- 3 kg을 5인치 4S에 얹으면 `NO HOVER` + 부족 추력(N)
-- 축동력 < 팩 입력(손실 반영), 모터 전류 합 ≠ 팩 전류(강압)
-- 페이지: 무게를 바꾸면 판정이 바뀌고, 모든 입력에 label이 있고, 차트가 실제로 픽셀을 그리고, **네트워크 요청 0건**
-- 빌드: 단일 파일 120 KB 이하, 외부 스크립트·폰트·이미지 0개
-
-## 정직한 한계
-
-- **정지비행 기준입니다.** 바람, 전진비행, 자세 제어 스로틀 변동, 지면효과는 넣지 않았습니다.
-- **C<sub>T</sub>, C<sub>P</sub>는 근사 출발값입니다.** 제조사 데이터가 아니라 같은 등급 프로펠러의 문헌 범위에서 잡았습니다. 실측 보정 전 정지비행 시간은 ±30% 정도 어긋날 수 있습니다.
-- **배터리 노화는 반영되지 않습니다.** 새 팩 기준 셀 내부저항을 넣고, 오래 쓴 팩은 값을 키워 보세요.
-- 최종 확인은 벤치 추력계와 실제 비행입니다. 이 도구는 그 전에 후보를 줄이는 용도입니다.
-
-## 파일
+## How it computes
 
 ```
-index.html       템플릿 (스타일·스크립트 자리표시자)
+thrust        T = C_T · ρ · n² · D⁴
+shaft power   P_shaft = C_P · ρ · n³ · D⁵
+motor         V_motor = K_e · ω + I · R_m ,   I = Q/K_t + I₀
+ESC + pack    V_motor = σ · η_ESC · (V_oc − I_pack · R_pack)
+hover time    t = capacity × usable fraction × Peukert penalty ÷ I_pack
+```
+
+For a given throttle σ, a bisection finds the ω that satisfies the voltage equation; a second bisection finds the σ whose thrust carries the weight. Because the ESC is a buck converter, motor current and pack current are computed separately — the sum of four motor currents is *not* the pack current.
+
+Air density comes from the ISA standard atmosphere at the entered altitude and temperature.
+
+## Checks
+
+`python3 tests/test_rotormargin.py` — **37 checks, all passing**. The checks look at relations, not golden values.
+
+- double the RPM → exactly 4× the thrust, exactly 8× the shaft power
+- at hover, the sum of motor thrust equals the airframe weight (±0.2%)
+- hover time falls monotonically as mass rises
+- double the capacity → 1.75–2.15× the time
+- Peukert: the build pulling harder gets a lower usable-capacity ratio
+- after calibration, the predicted pack current equals the measured value (±0.06 A)
+- 3 kg on a 5-inch 4-cell build → `NO HOVER` plus the shortfall in newtons
+- shaft power < pack input (losses included); summed motor current ≠ pack current (buck)
+- page: changing mass changes the verdict, every input has a label, the chart paints real pixels, **zero network requests**
+- build: single file under 120 KB, zero external scripts, fonts or images
+
+## Honest limits
+
+- **These are hover numbers.** No wind, no forward flight, no throttle variation for attitude control, no ground effect.
+- **C<sub>T</sub> and C<sub>P</sub> are approximate starting points.** They come from the literature range for propellers of the same class, not from manufacturer data. Before calibration, hover time can be off by around ±30%.
+- **Pack ageing is not modelled.** Enter the cell resistance of a new pack; for an old pack, raise that value.
+- Final confirmation is a bench thrust stand and an actual flight. This tool is for narrowing the candidates before that.
+
+## Files
+
+```
+index.html       template (style and script placeholders)
 styles.css
-src/model.js     물리·수치해 (테스트가 이 파일을 브라우저에서 그대로 실행)
-src/app.js       화면
-build.py         단일 파일로 인라인 + 크기·외부참조 검사
-tests/           32 checks (Playwright, 실제 dist/index.html)
-tools/shots.py   스크린샷
-screens/         제출용 화면 캡처
+src/model.js     physics and numerics (the tests run this file in the browser, unmodified)
+src/app.js       the screen
+build.py         inlines everything into one file, checks size and external references
+tests/           37 checks (Playwright, against the real dist/index.html)
+tools/           screenshot and demo recording scripts
+screens/         screenshots for the submission
+demo/            demo video, narration cues and subtitles
 ```
 
-## 빌드
+## Build
 
 ```
 python3 build.py
 python3 tests/test_rotormargin.py
 ```
 
-MIT 라이선스. 김진규 (한서대학교 무인항공기학과, 휴학).
+MIT licence. Kim Jin-gyu (Hanseo University, Unmanned Aircraft Systems; on leave of absence).

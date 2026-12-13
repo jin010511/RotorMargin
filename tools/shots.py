@@ -56,14 +56,14 @@ def main():
         page.wait_for_timeout(250)
         page.screenshot(path=str(SHOTS / "05-heavy-lift.png"))
 
-        # 썸네일 3:2
+        # 3:2 thumbnail
         page.set_viewport_size({"width": 1200, "height": 800})
         page.click("[data-preset='camera']")
         page.evaluate("window.scrollTo(0,0)")
         page.wait_for_timeout(300)
         page.screenshot(path=str(SHOTS / "thumbnail-3x2.png"))
 
-        # 폰 화면
+        # phone screen
         phone = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=3, is_mobile=True)
         phone.goto(url)
         phone.wait_for_function("window.RMApp")
