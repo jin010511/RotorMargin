@@ -11,6 +11,8 @@ DEFAULT_NAME = "rotormargin-submission.zip"
 PATHS = [
     "README.md",
     "LICENSE",
+    "REVIEW.md",
+    "SUBMISSION.md",
     "index.html",
     "styles.css",
     "build.py",
@@ -23,8 +25,10 @@ PATHS = [
     "screens/02-camera-drone.png",
     "screens/03-no-hover.png",
     "screens/04-calibration.png",
-    "screens/05-heavy-lift.png",
-    "screens/06-phone-verdict.png",
+    "screens/05-endurance-12in.png",
+    "screens/06-phone.png",
+    "screens/07-levers.png",
+    "screens/08-band-curve.png",
     "screens/thumbnail-3x2.png",
     "dist/index.html",
 ]

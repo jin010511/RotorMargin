@@ -43,9 +43,43 @@ header.top { display: flex; align-items: baseline; justify-content: space-betwee
 .brand { font-size: 27px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
 .brand small { display: block; font-size: 13px; font-weight: 500; color: var(--ink-soft); letter-spacing: 0; margin-top: 2px; }
 .top .ref { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); text-align: right; }
+.top .ref .ref-line { display: block; }
+.top .ref .free { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: var(--teal-soft); color: #0a5c4f; font-family: inherit; font-size: 11px; }
 
-.layout { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; gap: 28px; margin-top: 24px; align-items: start; }
-@media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+/* A phone gets the verdict above the fold: a sticky strip that stays while scrolling. */
+.phone-bar { display: none; }
+@media (max-width: 880px) {
+  .shell { padding: 16px 16px 48px; }
+  .brand { font-size: 22px; }
+  .brand small { font-size: 12px; }
+  .top { gap: 6px; padding-bottom: 8px; }
+  /* The credit lines are on the project page; the phone needs the verdict first. */
+  .top .ref { text-align: left; }
+  .top .ref .ref-line { display: none; }
+  .phone-bar {
+    display: flex; align-items: center; gap: 10px;
+    position: sticky; top: 0; z-index: 20;
+    margin: 8px -16px 0; padding: 8px 16px;
+    background: var(--paper); border-bottom: 1px solid var(--rule);
+    box-shadow: 0 2px 8px rgba(23, 33, 31, 0.06);
+  }
+  .phone-bar .pb-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; color: #fff; background: var(--teal); padding: 3px 8px; border-radius: 999px; }
+  .phone-bar[data-verdict="is-warn"] .pb-tag { background: var(--amber); }
+  .phone-bar[data-verdict="is-no"] .pb-tag { background: var(--rust); }
+  .phone-bar .pb-num { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+  .phone-bar .pb-sub { font-size: 12px; color: var(--ink-soft); }
+  .phone-bar .pb-jump { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--teal); text-decoration: none; border: 1px solid var(--rule); border-radius: 6px; padding: 4px 8px; }
+  .layout { margin-top: 8px; }
+}
+
+.layout { display: grid; grid-template-columns: minmax(320px, 400px) 1fr; grid-template-areas: "side verdict" "side panels"; gap: 24px 28px; margin-top: 24px; align-items: start; }
+.side { grid-area: side; }
+.verdict-wrap { grid-area: verdict; }
+.panels { grid-area: panels; }
+@media (max-width: 880px) {
+  /* On a phone the verdict comes first and the fields follow it. */
+  .layout { grid-template-columns: 1fr; grid-template-areas: "verdict" "side" "panels"; gap: 18px; }
+}
 
 fieldset { border: 0; border-top: 1px solid var(--rule); margin: 0 0 18px; padding: 12px 0 0; }
 fieldset:first-of-type { border-top: 0; padding-top: 0; }
@@ -71,7 +105,13 @@ select { font-family: inherit; }
 
 .hint { font-size: 12px; color: var(--ink-soft); margin: 2px 0 0; }
 
+.err { font-size: 12px; color: var(--rust); margin: 0 0 4px; }
+.err:empty { display: none; }
+input.is-bad { border-color: var(--rust); background: var(--rust-soft); }
+input.is-bad:focus { outline-color: var(--rust); }
+
 .presets { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.presets button[aria-pressed="true"] { background: var(--teal-soft); border-color: var(--teal); color: #0a5c4f; }
 button {
   font: inherit;
   font-size: 14px;
@@ -119,6 +159,46 @@ button.primary:hover { background: #24413b; }
 .alerts li { font-size: 13.5px; padding: 8px 10px; border-left: 3px solid var(--amber); background: var(--amber-soft); margin-bottom: 6px; border-radius: 0 4px 4px 0; }
 .alerts li.bad { border-left-color: var(--rust); background: var(--rust-soft); }
 
+.band { margin: 0; padding: 10px 18px 12px; font-size: 13px; color: var(--ink-soft); border-top: 1px solid var(--rule); }
+.verdict-foot { padding: 0 18px 14px; font-size: 12px; color: var(--ink-soft); }
+
+/* How far this build sits from the mass where hover stops */
+.gauge { padding: 12px 18px 0; }
+.gauge-track { height: 10px; border-radius: 999px; background: #ebe7de; overflow: hidden; }
+.gauge-fill { display: block; height: 100%; width: 0; background: var(--teal); transition: width 120ms ease-out; }
+.is-warn .gauge-fill { background: var(--amber); }
+.is-no .gauge-fill { background: var(--rust); }
+.gauge-legend { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--ink-soft); margin-top: 5px; }
+.gauge-legend #gaugeNow { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .gauge-fill { transition: none; } }
+
+.chart-note { font-size: 12px; color: var(--ink-soft); margin: 6px 0 0; }
+.chart-note:empty { display: none; }
+
+.print-only { display: none; }
+.print-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin: 6px 0 0; font-size: 13px; }
+.print-inputs div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
+.print-inputs dt { color: var(--ink-soft); margin: 0; }
+.print-inputs dd { margin: 0; font-family: var(--mono); }
+.print-meta { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table caption { text-align: left; font-size: 12px; color: var(--ink-soft); padding-bottom: 6px; }
+table th, table td { text-align: right; padding: 7px 10px; border-bottom: 1px dotted var(--rule); font-family: var(--mono); }
+table thead th { font-family: inherit; font-size: 11.5px; letter-spacing: 0.03em; color: var(--ink-soft); text-transform: uppercase; border-bottom: 1px solid var(--rule); }
+table tbody th { text-align: left; font-family: inherit; font-weight: 600; }
+table tbody th small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-soft); font-family: inherit; }
+table .up { color: #0a5c4f; font-weight: 600; }
+table .down { color: var(--rust); font-weight: 600; }
+table .flat { color: var(--ink-soft); }
+table tbody tr:first-child th, table tbody tr:first-child td { background: #fff; }
+
+details.data { margin-top: 10px; font-size: 13px; }
+details.data summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+
+.actions .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
 .panel { border-top: 1px solid var(--rule); margin-top: 22px; padding-top: 16px; }
 .panel h3 { margin: 0 0 4px; font-size: 16px; letter-spacing: -0.01em; }
 .panel p.lead { margin: 0 0 12px; font-size: 13.5px; color: var(--ink-soft); }
@@ -140,15 +220,26 @@ footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 12px;
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
+/* Keyboard users should not have to tab through nineteen fields to reach the answer. */
+.skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 0 0 6px 0; font-size: 14px; }
+.skip:focus { left: 0; }
+
 @media print {
   body { background: #fff; }
-  .presets, button, .calib, footer .no-print { display: none !important; }
+  .presets, button, .calib, .phone-bar, .actions, details.data summary, footer .no-print { display: none !important; }
+  .side { display: none; }
+  .print-only { display: block; }
   .layout { display: block; }
   canvas { height: 200px; }
+  details.method, details.data { display: block; }
+  .verdict { break-inside: avoid; }
+  .panel { break-inside: avoid; }
+  a { color: var(--ink); text-decoration: none; }
 }
 </style>
 </head>
 <body>
+<a class="skip" href="#verdict">Skip to the verdict</a>
 <div class="shell">
 
 <header class="top">
@@ -156,23 +247,35 @@ footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 12px;
     <small>Whether a propeller, motor and battery combination lifts, for how many minutes, and which limit it reaches first</small>
   </h1>
   <div class="ref">
-    STEM For Tomorrow 2026 · Solo entry<br>
-    Kim Jin-gyu (Hanseo University, Unmanned Aircraft Systems; on leave)
+    <span class="ref-line">STEM For Tomorrow 2026 · Solo entry</span>
+    <span class="ref-line">Kim Jin-gyu (Hanseo University, Unmanned Aircraft Systems; on leave)</span>
+    <span class="free">Free · no account · one file · works offline</span>
   </div>
 </header>
+
+<!-- A phone shows the verdict above the fold, then the fields underneath it. -->
+<div class="phone-bar" id="phoneBar" aria-hidden="true">
+  <span class="pb-tag" id="pbTag">FLY</span>
+  <span class="pb-num" id="pbNum">—</span>
+  <span class="pb-sub" id="pbSub">hover</span>
+  <a class="pb-jump" href="#inputs">Inputs</a>
+</div>
 
 <main class="layout">
 
   <!-- ── inputs ───────────────────────────────────────── -->
-  <form id="inputs" class="side" onsubmit="return false;">
+  <form id="inputs" class="side" onsubmit="return false;" autocomplete="off">
     <fieldset>
       <legend>Airframe</legend>
       <div class="row"><label for="massG">Takeoff mass</label>
-        <div><input type="number" id="massG" min="20" max="200000" step="10" value="650" inputmode="decimal"><span class="unit">g</span></div></div>
+        <div><input type="number" id="massG" min="20" max="200000" step="10" value="650" inputmode="decimal" aria-describedby="massGErr"><span class="unit">g</span></div></div>
+      <p class="err" id="massGErr" role="alert"></p>
       <div class="row"><label for="motors">Motors</label>
-        <div><input type="number" id="motors" min="1" max="12" step="1" value="4" inputmode="numeric"></div></div>
+        <div><input type="number" id="motors" min="1" max="12" step="1" value="4" inputmode="numeric" aria-describedby="motorsErr"></div></div>
+      <p class="err" id="motorsErr" role="alert"></p>
       <div class="row"><label for="avionicsW">Avionics draw</label>
-        <div><input type="number" id="avionicsW" min="0" max="200" step="0.5" value="3" inputmode="decimal"><span class="unit">W</span></div></div>
+        <div><input type="number" id="avionicsW" min="0" max="200" step="0.5" value="3" inputmode="decimal" aria-describedby="avionicsWErr"><span class="unit">W</span></div></div>
+      <p class="err" id="avionicsWErr" role="alert"></p>
       <p class="hint">Power used outside the propulsion chain: receiver, GPS, camera, VTX.</p>
     </fieldset>
 
@@ -181,66 +284,85 @@ footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 12px;
       <div class="row wide"><label for="propSelect">Propeller</label>
         <select id="propSelect"></select></div>
       <div class="row"><label for="diameterIn">Diameter</label>
-        <div><input type="number" id="diameterIn" min="1" max="60" step="0.1" value="5" inputmode="decimal"><span class="unit">in</span></div></div>
+        <div><input type="number" id="diameterIn" min="1" max="60" step="0.1" value="5" inputmode="decimal" aria-describedby="diameterInErr"><span class="unit">in</span></div></div>
+      <p class="err" id="diameterInErr" role="alert"></p>
       <div class="row"><label for="pitchIn">Pitch</label>
-        <div><input type="number" id="pitchIn" min="0" max="30" step="0.1" value="4.3" inputmode="decimal"><span class="unit">in</span></div></div>
+        <div><input type="number" id="pitchIn" min="0" max="30" step="0.1" value="4.3" inputmode="decimal" aria-describedby="pitchInErr"><span class="unit">in</span></div></div>
+      <p class="err" id="pitchInErr" role="alert"></p>
       <div class="row"><label for="kv">Motor Kv</label>
-        <div><input type="number" id="kv" min="50" max="12000" step="10" value="1750" inputmode="numeric"><span class="unit">rpm/V</span></div></div>
+        <div><input type="number" id="kv" min="50" max="12000" step="10" value="1750" inputmode="numeric" aria-describedby="kvErr"><span class="unit">rpm/V</span></div></div>
+      <p class="err" id="kvErr" role="alert"></p>
       <div class="row"><label for="rmMilliOhm">Motor resistance</label>
-        <div><input type="number" id="rmMilliOhm" min="1" max="2000" step="1" value="55" inputmode="numeric"><span class="unit">mΩ</span></div></div>
+        <div><input type="number" id="rmMilliOhm" min="1" max="2000" step="1" value="55" inputmode="numeric" aria-describedby="rmMilliOhmErr"><span class="unit">mΩ</span></div></div>
+      <p class="err" id="rmMilliOhmErr" role="alert"></p>
       <div class="row"><label for="i0">No-load current</label>
-        <div><input type="number" id="i0" min="0" max="20" step="0.1" value="1.2" inputmode="decimal"><span class="unit">A</span></div></div>
+        <div><input type="number" id="i0" min="0" max="20" step="0.1" value="1.2" inputmode="decimal" aria-describedby="i0Err"><span class="unit">A</span></div></div>
+      <p class="err" id="i0Err" role="alert"></p>
       <div class="row"><label for="escEfficiency">ESC efficiency</label>
-        <div><input type="number" id="escEfficiency" min="0.7" max="1" step="0.01" value="0.95" inputmode="decimal"><span class="unit">−</span></div></div>
+        <div><input type="number" id="escEfficiency" min="0.7" max="1" step="0.01" value="0.95" inputmode="decimal" aria-describedby="escEfficiencyErr"><span class="unit">−</span></div></div>
+      <p class="err" id="escEfficiencyErr" role="alert"></p>
       <p class="hint">Motor resistance and no-load current get exact once you enter the manufacturer's table or a bench measurement.</p>
     </fieldset>
 
     <fieldset>
       <legend>Battery</legend>
       <div class="row"><label for="cells">Cells in series</label>
-        <div><input type="number" id="cells" min="1" max="14" step="1" value="6" inputmode="numeric"><span class="unit">S</span></div></div>
+        <div><input type="number" id="cells" min="1" max="14" step="1" value="6" inputmode="numeric" aria-describedby="cellsErr"><span class="unit">S</span></div></div>
+      <p class="err" id="cellsErr" role="alert"></p>
       <div class="row"><label for="capacityMah">Capacity</label>
-        <div><input type="number" id="capacityMah" min="50" max="100000" step="50" value="1300" inputmode="numeric"><span class="unit">mAh</span></div></div>
+        <div><input type="number" id="capacityMah" min="50" max="100000" step="50" value="1300" inputmode="numeric" aria-describedby="capacityMahErr"><span class="unit">mAh</span></div></div>
+      <p class="err" id="capacityMahErr" role="alert"></p>
       <div class="row"><label for="cellMilliOhm">Cell resistance</label>
-        <div><input type="number" id="cellMilliOhm" min="0.5" max="40" step="0.1" value="4" inputmode="decimal"><span class="unit">mΩ</span></div></div>
+        <div><input type="number" id="cellMilliOhm" min="0.5" max="40" step="0.1" value="4" inputmode="decimal" aria-describedby="cellMilliOhmErr"><span class="unit">mΩ</span></div></div>
+      <p class="err" id="cellMilliOhmErr" role="alert"></p>
       <div class="row"><label for="usableFraction">Usable fraction</label>
-        <div><input type="number" id="usableFraction" min="0.3" max="1" step="0.05" value="0.8" inputmode="decimal"><span class="unit">−</span></div></div>
+        <div><input type="number" id="usableFraction" min="0.3" max="1" step="0.05" value="0.8" inputmode="decimal" aria-describedby="usableFractionErr"><span class="unit">−</span></div></div>
+      <p class="err" id="usableFractionErr" role="alert"></p>
       <div class="row"><label for="peukert">Peukert exponent</label>
-        <div><input type="number" id="peukert" min="1" max="1.4" step="0.01" value="1.1" inputmode="decimal"><span class="unit">k</span></div></div>
+        <div><input type="number" id="peukert" min="1" max="1.4" step="0.01" value="1.1" inputmode="decimal" aria-describedby="peukertErr"><span class="unit">k</span></div></div>
+      <p class="err" id="peukertErr" role="alert"></p>
       <p class="hint">A usable fraction of 0.8 leaves a landing reserve. A new pack measures 3–8 mΩ per cell.</p>
     </fieldset>
 
     <fieldset>
       <legend>Flight conditions</legend>
       <div class="row"><label for="altitudeM">Altitude</label>
-        <div><input type="number" id="altitudeM" min="0" max="5000" step="10" value="50" inputmode="numeric"><span class="unit">m</span></div></div>
+        <div><input type="number" id="altitudeM" min="0" max="5000" step="10" value="50" inputmode="numeric" aria-describedby="altitudeMErr"><span class="unit">m</span></div></div>
+      <p class="err" id="altitudeMErr" role="alert"></p>
       <div class="row"><label for="tempC">Air temperature</label>
-        <div><input type="number" id="tempC" min="-30" max="50" step="1" value="5" inputmode="numeric"><span class="unit">°C</span></div></div>
+        <div><input type="number" id="tempC" min="-30" max="50" step="1" value="5" inputmode="numeric" aria-describedby="tempCErr"><span class="unit">°C</span></div></div>
+      <p class="err" id="tempCErr" role="alert"></p>
       <p class="hint">The hotter the day and the higher the site, the more RPM the same thrust needs.</p>
     </fieldset>
 
     <fieldset>
       <legend>Propeller coefficients</legend>
       <div class="row"><label for="ct">C<sub>T</sub> (thrust coefficient)</label>
-        <div><input type="number" id="ct" min="0.02" max="0.25" step="0.001" value="0.1" inputmode="decimal"></div></div>
+        <div><input type="number" id="ct" min="0.02" max="0.25" step="0.001" value="0.1" inputmode="decimal" aria-describedby="ctErr"></div></div>
+      <p class="err" id="ctErr" role="alert"></p>
       <div class="row"><label for="cp">C<sub>P</sub> (power coefficient)</label>
-        <div><input type="number" id="cp" min="0.01" max="0.12" step="0.001" value="0.060" inputmode="decimal"></div></div>
+        <div><input type="number" id="cp" min="0.01" max="0.12" step="0.001" value="0.060" inputmode="decimal" aria-describedby="cpErr"></div></div>
+      <p class="err" id="cpErr" role="alert"></p>
       <div class="row"><label for="cpScale">Measured scale factor</label>
-        <div><input type="number" id="cpScale" min="0.3" max="3" step="0.001" value="1" inputmode="decimal"></div></div>
+        <div><input type="number" id="cpScale" min="0.3" max="3" step="0.001" value="1" inputmode="decimal" aria-describedby="cpScaleErr"></div></div>
+      <p class="err" id="cpScaleErr" role="alert"></p>
       <p class="hint">The defaults are a starting point taken from the literature range for propellers of the same class. Adjust them with the calibration below.</p>
     </fieldset>
 
     <div class="presets">
       <button type="button" data-preset="freestyle">5″ Freestyle</button>
-      <button type="button" data-preset="camera">1.4 kg Camera Drone</button>
-      <button type="button" data-preset="heavy">4.2 kg 12S Heavy Lift</button>
+      <button type="button" data-preset="longrange">7″ Long Range</button>
+      <button type="button" data-preset="camera">1.4 kg Camera</button>
+      <button type="button" data-preset="heavy">2.8 kg 12″ Endurance</button>
     </div>
   </form>
 
   <!-- ── result ───────────────────────────────────────── -->
-  <section class="out" aria-live="polite">
+  <section class="out verdict-wrap" id="verdictWrap">
 
-    <div id="verdict" class="verdict is-ok">
+    <p class="sr-only" id="statusLine" role="status" aria-live="polite"></p>
+
+    <div id="verdict" class="verdict is-ok" aria-live="off">
       <div class="verdict-head">
         <h2 id="verdictBox">Hover Margin Sufficient</h2>
         <span class="tag" id="verdictTag">FLY</span>
@@ -249,16 +371,44 @@ footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 12px;
         <div class="num"><dt>Hover time</dt><dd id="mEndurance">—</dd></div>
         <div class="num"><dt>Hover throttle</dt><dd id="mThrottle">—</dd></div>
         <div class="num"><dt>Max thrust-to-weight</dt><dd id="mTw">—</dd></div>
-        <div class="num"><dt>Max hover mass</dt><dd id="mMargin">—</dd></div>
+        <div class="num"><dt>Hover limit</dt><dd id="mMargin">—</dd></div>
       </dl>
+      <div class="gauge" id="gauge" aria-hidden="true">
+        <div class="gauge-track"><span class="gauge-fill" id="gaugeFill"></span></div>
+        <div class="gauge-legend"><span>0 kg</span><span id="gaugeNow">—</span><span id="gaugeLimit">—</span></div>
+      </div>
+      <p class="band" id="bandNote"></p>
       <dl class="detail" id="detailRows"></dl>
       <ul class="alerts" id="alerts"></ul>
+      <div class="verdict-foot">
+        <span id="verdictHint"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="out panels" id="panels">
+
+    <div class="print-only">
+      <p class="print-meta" id="printMeta"></p>
+      <h3>Inputs as entered</h3>
+      <dl class="print-inputs" id="printInputs"></dl>
     </div>
 
     <div class="panel">
       <h3>Where it stops as you add mass</h3>
-      <p class="lead">Same hardware, only the takeoff mass changed. Cross the vertical line and this weight does not hover at all.</p>
-      <canvas id="chart" role="img" aria-label="Hover time against takeoff mass"></canvas>
+      <p class="lead">Same hardware, only the takeoff mass changed. The dashed line is the heaviest mass the whole chain still holds; the shaded band is how far a ±20% error in the propeller power coefficient moves the curve.</p>
+      <canvas id="chart" role="img" aria-label="Hover time against takeoff mass, with the hover limit marked"></canvas>
+      <p class="chart-note" id="chartNote"></p>
+      <details class="data">
+        <summary>Numbers behind the curve</summary>
+        <div class="table-wrap"><table id="curveTable"><caption>Hover time against takeoff mass for this hardware</caption></table></div>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h3>Which single change buys the most hover time</h3>
+      <p class="lead">One change at a time, mass and every other field held as typed, solved through the same chain. Read it before buying: the biggest gain is often not the part that looks like the problem.</p>
+      <div class="table-wrap"><table class="levers" id="levers"><caption>Hover time after changing one field</caption></table></div>
     </div>
 
     <div class="panel">
@@ -271,7 +421,19 @@ footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 12px;
         </div>
         <button type="button" id="calibrateBtn" class="primary">Fit coefficients</button>
       </div>
-      <div class="calib-out" id="calibOut"></div>
+      <div class="calib-out" id="calibOut" role="status"></div>
+    </div>
+
+    <div class="panel actions">
+      <h3>Keep it or hand it on</h3>
+      <p class="lead">The link carries every field, so a teammate or a supervisor opens exactly this build. The summary is plain text for a build log, and the print sheet is the same numbers on paper.</p>
+      <div class="btns">
+        <button type="button" id="btnLink">Copy link to this build</button>
+        <button type="button" id="btnSummary">Copy summary</button>
+        <button type="button" id="btnPrint">Print sheet</button>
+        <button type="button" id="btnReset">Reset</button>
+      </div>
+      <div class="calib-out" id="shareNote" role="status"></div>
     </div>
 
     <details class="method">
@@ -281,8 +443,9 @@ footer { margin-top: 36px; border-top: 1px solid var(--rule); padding-top: 12px;
 V_motor = K_e · ω + I · R_m      V_motor = σ · η_ESC · (V_oc − I_pack · R_pack)
 t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       <ul>
+        <li><b>Two different questions, two different definitions.</b> The thrust-to-weight tile is the highest thrust the motor and propeller reach at nominal pack voltage. The hover limit is the heaviest mass that still hovers once the pack sags under the current that mass needs, so it is the lower of the two numbers. When the pack cannot supply what full throttle would ask, the maximum shown is the thrust where the pack runs out, and the warning names both powers.</li>
         <li>No wind, no forward flight, no throttle variation for attitude control. These are hover reference values.</li>
-        <li>C<sub>T</sub> and C<sub>P</sub> depend on blade shape. The defaults are approximations; the measured calibration reduces that error.</li>
+        <li>C<sub>T</sub> and C<sub>P</sub> depend on blade shape. The defaults are approximations; the shaded band shows a ±20% error in C<sub>P</sub>, and the measured calibration reduces it to one reading.</li>
         <li>As a pack ages its internal resistance rises, so the new-pack value in a table may not match the pack you fly.</li>
         <li>The result is a first-order verdict — does this spec hover, and for how many minutes. Final confirmation is a thrust stand and an actual flight.</li>
       </ul>
@@ -319,6 +482,16 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     { id: 'custom', label: 'Custom', diameterIn: 0, pitchIn: 0, ct: 0.100, cp: 0.045 }
   ];
 
+  /* The range each field is allowed to take. The screen marks a field outside it
+   * instead of silently clamping it, and normalize() uses it as the last line of defence. */
+  var RULES = {
+    massG: [20, 200000], motors: [1, 12], diameterIn: [1, 60], pitchIn: [0, 30],
+    kv: [50, 12000], rmMilliOhm: [1, 2000], i0: [0, 20], escEfficiency: [0.7, 1],
+    cells: [1, 14], capacityMah: [50, 100000], cellMilliOhm: [0.5, 40],
+    usableFraction: [0.3, 1], peukert: [1, 1.4], avionicsW: [0, 200],
+    altitudeM: [0, 5000], tempC: [-30, 50], ct: [0.02, 0.25], cp: [0.01, 0.12], cpScale: [0.3, 3]
+  };
+
   function clamp(x, lo, hi) { return x < lo ? lo : (x > hi ? hi : x); }
 
   /* Power in the unit a person would read aloud: kW once it is above 1000 W. */
@@ -336,32 +509,16 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
 
   function defaults() {
     return {
-      massG: 650,
-      motors: 4,
-      diameterIn: 5.0,
-      pitchIn: 4.3,
-      ct: 0.100,
-      cp: 0.060,
-      cpScale: 1.0,
-      kv: 1750,
-      rmMilliOhm: 55,
-      i0: 1.2,
-      escEfficiency: 0.95,
-      cells: 6,
-      capacityMah: 1300,
-      cellMilliOhm: 4.0,
-      usableFraction: 0.80,
-      peukert: 1.10,
-      avionicsW: 3.0,
-      altitudeM: 50,
-      tempC: 5
+      massG: 650, motors: 4, diameterIn: 5.0, pitchIn: 4.3, ct: 0.100, cp: 0.060, cpScale: 1.0,
+      kv: 1750, rmMilliOhm: 55, i0: 1.2, escEfficiency: 0.95,
+      cells: 6, capacityMah: 1300, cellMilliOhm: 4.0, usableFraction: 0.80, peukert: 1.10,
+      avionicsW: 3.0, altitudeM: 50, tempC: 5
     };
   }
 
   function normalize(raw) {
-    var d = defaults();
-    var out = {};
-    for (var k in d) { out[k] = d[k]; }
+    var d = defaults(), out = {}, k;
+    for (k in d) { out[k] = d[k]; }
     for (var key in raw) {
       if (Object.prototype.hasOwnProperty.call(raw, key) && raw[key] !== '' && raw[key] !== null &&
           typeof raw[key] !== 'undefined' && isFinite(Number(raw[key]))) {
@@ -382,6 +539,38 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     out.cp = clamp(out.cp, 0.01, 0.12);
     /* 3.7 V average discharge voltage per cell */
     out.packVoltage = out.cells * 3.7;
+    return out;
+  }
+
+  /* One field's problem, or null when the value is a number the model accepts. */
+  function checkField(field, value) {
+    var range = RULES[field];
+    if (!range) { return null; }
+    if (value === '' || value === null || typeof value === 'undefined') {
+      return { field: field, issue: 'blank', lo: range[0], hi: range[1] };
+    }
+    if (!isFinite(Number(value))) { return { field: field, issue: 'not-a-number', lo: range[0], hi: range[1] }; }
+    if (Number(value) < range[0] || Number(value) > range[1]) {
+      return { field: field, issue: 'range', lo: range[0], hi: range[1] };
+    }
+    return null;
+  }
+
+  /* Which entered fields a person should look at again: blank, not a number, or out of range. */
+  function validate(raw) {
+    var out = [];
+    for (var key in RULES) {
+      if (!Object.prototype.hasOwnProperty.call(RULES, key)) { continue; }
+      var v = raw ? raw[key] : undefined;
+      var range = RULES[key];
+      if (typeof v === 'undefined' || v === null || v === '') {
+        out.push({ field: key, issue: 'blank', lo: range[0], hi: range[1] });
+      } else if (!isFinite(Number(v))) {
+        out.push({ field: key, issue: 'not-a-number', lo: range[0], hi: range[1] });
+      } else if (Number(v) < range[0] || Number(v) > range[1]) {
+        out.push({ field: key, issue: 'range', lo: range[0], hi: range[1] });
+      }
+    }
     return out;
   }
 
@@ -420,10 +609,9 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
 
   /* Pack-side electrical power and pack current, including ESC loss and motor copper loss.
    * The pack feeds a constant-power load through R_pack: P = (V_oc − I·R_pack)·I, so the pack
-   * current is the lower root of I²·R_pack − V_oc·I + P = 0. The repeated substitution this
-   * replaces diverged once the demand passed the pack's ceiling of V_oc²/(4·R_pack) and printed
-   * billions of amps; past that ceiling the pack cannot deliver the power at any voltage, so
-   * there is no current to report and the caller shows a dash instead. */
+   * current is the lower root of I²·R_pack − V_oc·I + P = 0. Past the pack's ceiling of
+   * V_oc²/(4·R_pack) no voltage delivers that power, so there is no current to report and the
+   * caller shows a dash instead of a diverging iteration's billions of amps. */
   function packLoad(inp, state, vOC) {
     var motorInputW = state.vMotor * state.current;            /* motor terminal input */
     var totalW = motorInputW / inp.escEfficiency * inp.motors + inp.avionicsW;
@@ -462,10 +650,50 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       sigma = (lo + hi) / 2;
       state = atOmega(inp, rho, omegaAtThrottle(inp, rho, sigma, vGuess));
       var load = packLoad(inp, state, vOC);
-      if (load.current === null) { break; }   /* beyond the pack's ceiling: keep the last solvable point */
+      if (load.current === null) {
+        /* The pack cannot feed the hover this airframe asks for. */
+        return { feasible: false, packLimited: true, shortfall: 0, state: state, sigma: sigma,
+                 demandedW: load.watts, ceilingW: load.ceilingW };
+      }
       vGuess = load.vUnderLoad;
     }
     return { feasible: true, shortfall: 0, state: state, sigma: sigma };
+  }
+
+  /* The full-throttle state. Thrust is quoted at nominal pack voltage (the same definition the
+   * hover solve uses on its first pass); when the demand at full throttle is past what the pack
+   * can deliver, the highest throttle the pack can still feed is what gets reported. */
+  function maxState(inp, rho) {
+    var nominal = stateForThrust(inp, rho, 1e9);
+    var load = packLoad(inp, nominal.state, inp.packVoltage);
+    if (load.current !== null) {
+      return { state: nominal.state, load: load, sigma: 1.0, packLimited: false };
+    }
+    var lo = 0.02, hi = 1.0;
+    for (var i = 0; i < 30; i++) {
+      var mid = (lo + hi) / 2;
+      var st = atOmega(inp, rho, omegaAtThrottle(inp, rho, mid, inp.packVoltage));
+      if (packLoad(inp, st, inp.packVoltage).current === null) { hi = mid; } else { lo = mid; }
+    }
+    var state = atOmega(inp, rho, omegaAtThrottle(inp, rho, lo, inp.packVoltage));
+    return { state: state, load: packLoad(inp, state, inp.packVoltage), sigma: lo,
+             packLimited: true, demandedW: load.watts, ceilingW: load.ceilingW };
+  }
+
+  /* The heaviest takeoff mass whose hover the whole chain can hold: propeller, motor, pack
+   * sag and the pack's deliverable power. Feasibility falls as mass rises, so it is a bisection. */
+  function hoverLimitG(inp, rho) {
+    function hovers(g) {
+      return stateForThrust(inp, rho, (g / 1000 * G) / inp.motors).feasible;
+    }
+    if (!hovers(RULES.massG[0])) { return null; }
+    var lo = RULES.massG[0], hi = RULES.massG[1];
+    if (hovers(hi)) { return hi; }
+    for (var i = 0; i < 20; i++) {
+      var mid = (lo + hi) / 2;
+      if (hovers(mid)) { lo = mid; } else { hi = mid; }
+    }
+    return lo;
   }
 
   /* Actual usable capacity when the pack is discharged above 1C */
@@ -491,12 +719,15 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     out.twRatio = max.state.thrust * inp.motors / out.weightN;
     out.maxRpm = max.state.rpm;
     out.maxMotorCurrent = max.state.current;
-    var maxLoad = packLoad(inp, max.state, inp.packVoltage);
-    out.maxPackCurrent = maxLoad.current;
-    out.maxPowerW = maxLoad.watts;
+    out.maxPackCurrent = max.packLimited ? null : max.load.current;
+    out.maxPowerW = max.load.watts;
+    out.packLimited = !!max.packLimited;
+    out.maxThrottleDeliverable = max.sigma;
+    out.fullThrottleDemandW = max.packLimited ? max.demandedW : max.load.watts;
+    out.packCeilingW = max.load.ceilingW;
 
-    var load = hover.feasible ? packLoad(inp, hover.state, inp.packVoltage) : null;
-    var packTooSmall = hover.feasible && load.current === null;
+    var load = hover.feasible || hover.packLimited ? packLoad(inp, hover.state, inp.packVoltage) : null;
+    var packTooSmall = hover.packLimited || (hover.feasible && load.current === null);
 
     if (!hover.feasible || packTooSmall) {
       out.feasible = false;
@@ -506,10 +737,11 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       out.packCurrent = null;
       out.enduranceMin = null;
       out.fom = null;
-      out.climbCeiling = null;
       if (packTooSmall) {
-        out.warnings.push('Hover needs ' + fmtW(load.watts) + ' and this pack can only deliver ' +
-          fmtW(load.ceilingW) + ' — use a pack with lower cell resistance, add cells in parallel, or take mass out.');
+        out.packTooSmall = true;
+        out.hoverDemandW = hover.demandedW;
+        out.warnings.push('Hover needs ' + fmtW(hover.demandedW) + ' and this pack can only deliver ' +
+          fmtW(hover.ceilingW) + ' — use a pack with lower cell resistance, add cells in parallel, or take mass out.');
       } else {
         out.warnings.push('Not enough thrust to hover even at full-charge voltage. Short by ' +
           (out.shortfallN * inp.motors).toFixed(2) + ' N of thrust — fit a bigger propeller, raise Kv, or take mass out.');
@@ -522,23 +754,6 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     var capacityAh = usableCapacityAh(inp, load.current);
     var endurance = capacityAh / load.current * 60;
 
-    /* Power-limited climb ceiling: the climb rate at which the shaft power that momentum
-     * theory needs equals the maximum shaft power. Real climb is lower, limited by airframe
-     * drag and attitude, so the UI calls it a ceiling. */
-    var areaOne = Math.PI * Math.pow(inp.diameterIn * 0.0254 / 2, 2);
-    var vi0 = Math.sqrt(thrustPerMotor / (2 * rho * areaOne));
-    var profileW = Math.max(0, hover.state.shaft - thrustPerMotor * vi0);
-    function requiredShaft(vc) {
-      var vi = 0.5 * (-vc + Math.sqrt(vc * vc + 2 * thrustPerMotor / (rho * areaOne)));
-      return thrustPerMotor * (vi + vc) + profileW;
-    }
-    var vcLo = 0, vcHi = 30;
-    for (var c = 0; c < 50; c++) {
-      var vcMid = (vcLo + vcHi) / 2;
-      if (requiredShaft(vcMid) < max.state.shaft) { vcLo = vcMid; } else { vcHi = vcMid; }
-    }
-    var climb = (vcLo + vcHi) / 2;
-
     out.hoverThrottle = hover.sigma;
     out.hoverRpm = hover.state.rpm;
     out.motorCurrent = hover.state.current;
@@ -549,10 +764,9 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     out.cRate = load.current / (inp.capacityMah / 1000);
     out.usableAh = capacityAh;
     out.fom = idealW / shaftTotalW;
-    out.climbCeiling = climb;
-    out.excessShaftW = Math.max(0, (max.state.shaft - hover.state.shaft) * inp.motors);
     out.powerMargin = max.state.shaft / hover.state.shaft - 1;
-    out.maxHoverMassG = max.state.thrust * inp.motors / G * 1000;
+    /* grams of thrust per watt of pack power, the number bench tests are quoted in */
+    out.specificThrust = (thrustPerMotor * inp.motors / G * 1000) / load.watts;
     out.avionicsShare = inp.avionicsW / load.watts;
 
     if (out.hoverThrottle >= 0.75) {
@@ -571,9 +785,10 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       out.warnings.push('Figure of merit ' + out.fom.toFixed(2) +
         ' is hard to reach with these propeller coefficients. A measured calibration is recommended.');
     }
-    if (out.maxPackCurrent === null) {
-      out.warnings.push('Full throttle asks for ' + fmtW(out.maxPowerW) + ' and this pack can only deliver ' +
-        fmtW(maxLoad.ceilingW) + ', so there is no full-throttle pack current to show.');
+    if (out.packLimited) {
+      out.warnings.push('Full throttle would ask ' + fmtW(out.fullThrottleDemandW) + ' and this pack can deliver at most ' +
+        fmtW(out.packCeilingW) + ', so the pack runs out at ' +
+        Math.round(out.maxThrottleDeliverable * 100) + '% throttle. There is no pack current worth quoting at full throttle, so that row stays blank.');
     }
     if (endurance < 4) {
       out.warnings.push('A hover of ' + endurance.toFixed(1) +
@@ -596,8 +811,89 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     var thrustPerMotor = (inp.massG / 1000 * G) / inp.motors;
     var hover = stateForThrust(inp, rho, thrustPerMotor);
     /* Ask for more thrust than the target to get the 100% throttle state */
-    var max = stateForThrust(inp, rho, 1e9);
+    var max = maxState(inp, rho);
     return summary(inp, rho, thrustPerMotor, hover, max);
+  }
+
+  /* Everything the screen shows: the solve, the hover limit, the band the propeller
+   * coefficients leave open, and which single change buys the most hover time. */
+  function analysis(raw) {
+    var result = solve(raw);
+    var inp = result.inputs, rho = result.rho;
+    var limit = hoverLimitG(inp, rho);
+
+    result.hoverLimitG = limit;
+    result.maxHoverMassG = limit;
+    result.massOverLimitG = limit ? inp.massG - limit : null;
+
+    /* C_P is a literature value until the user calibrates it. Running the solve a fifth and a
+     * fifth again either way shows what that uncertainty does to the answer. */
+    function atScale(s) {
+      var probe = {}, k;
+      for (k in inp) { if (Object.prototype.hasOwnProperty.call(inp, k)) { probe[k] = inp[k]; } }
+      probe.cpScale = inp.cpScale * s;
+      return solve(probe);
+    }
+    var low = atScale(0.8), high = atScale(1.2);
+    result.band = {
+      cpLow: inp.cpScale * 0.8,
+      cpHigh: inp.cpScale * 1.2,
+      enduranceLow: low.feasible ? low.enduranceMin : null,     /* optimistic coefficient */
+      enduranceHigh: high.feasible ? high.enduranceMin : null,  /* pessimistic coefficient */
+      throttleLow: low.feasible ? low.hoverThrottle : null,
+      throttleHigh: high.feasible ? high.hoverThrottle : null
+    };
+    if (result.feasible) {
+      result.enduranceLo = result.band.enduranceHigh;  /* the short end of the band */
+      result.enduranceHi = result.band.enduranceLow;
+    }
+    result.levers = levers(inp, result);
+    return result;
+  }
+
+  /* One change at a time, everything else held: which single swap buys the most hover time. */
+  function levers(inp, base) {
+    var variants = [
+      { key: 'cells', label: 'One more cell in series', detail: 'same capacity and mass',
+        apply: function (c) { c.cells = c.cells + 1; } },
+      { key: 'capacity', label: 'A quarter more capacity', detail: 'same cell count, same mass',
+        apply: function (c) { c.capacityMah = Math.round(c.capacityMah * 1.25); } },
+      { key: 'mass', label: '10% less takeoff mass', detail: 'same hardware',
+        apply: function (c) { c.massG = Math.round(c.massG * 0.9); } },
+      { key: 'diameter', label: 'One inch more diameter', detail: 'same coefficients and pitch',
+        apply: function (c) { c.diameterIn = Math.round((c.diameterIn + 1) * 10) / 10; } },
+      { key: 'cellMilliOhm', label: 'A fresh pack, 1 mΩ less per cell', detail: 'same cell count and capacity',
+        apply: function (c) { c.cellMilliOhm = Math.max(0.5, Math.round((c.cellMilliOhm - 1) * 10) / 10); } }
+    ];
+    var out = [];
+    for (var i = 0; i < variants.length; i++) {
+      var v = variants[i];
+      var probe = {}, k;
+      for (k in inp) { if (Object.prototype.hasOwnProperty.call(inp, k)) { probe[k] = inp[k]; } }
+      v.apply(probe);
+      var r = solve(probe);
+      out.push({
+        key: v.key,
+        label: v.label,
+        detail: v.detail,
+        feasible: r.feasible,
+        enduranceMin: r.feasible ? r.enduranceMin : null,
+        deltaMin: (r.feasible && base.feasible) ? r.enduranceMin - base.enduranceMin : null,
+        throttle: r.feasible ? r.hoverThrottle : null,
+        deltaThrottle: (r.feasible && base.feasible) ? r.hoverThrottle - base.hoverThrottle : null
+      });
+    }
+    out.sort(function (a, b) {
+      /* With a flying baseline the ranking is the size of the change; without one it is
+       * whichever variant gets the closest to flying at all. */
+      function rank(r) {
+        if (r.deltaMin !== null) { return 1e6 + Math.abs(r.deltaMin); }
+        if (r.feasible) { return r.enduranceMin; }
+        return -1;
+      }
+      return rank(b) - rank(a);
+    });
+    return out;
   }
 
   /* Fit the single C_P multiplier to a measured hover pack current */
@@ -639,10 +935,16 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
   global.RM = {
     G: G,
     PROPS: PROPS,
+    RULES: RULES,
     defaults: defaults,
     normalize: normalize,
+    validate: validate,
+    checkField: checkField,
     airDensity: airDensity,
     solve: solve,
+    analysis: analysis,
+    hoverLimitG: hoverLimitG,
+    levers: levers,
     calibrate: calibrate,
     sweep: sweep,
     usableCapacityAh: usableCapacityAh
@@ -656,58 +958,122 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
   var FIELD_IDS = ['massG', 'motors', 'diameterIn', 'pitchIn', 'kv', 'rmMilliOhm', 'i0', 'escEfficiency',
     'cells', 'capacityMah', 'cellMilliOhm', 'usableFraction', 'peukert', 'avionicsW', 'altitudeM', 'tempC'];
 
+  /* Short names for the address bar, so a shared link stays readable. */
+  var HASH_KEYS = {
+    massG: 'm', motors: 'n', diameterIn: 'd', pitchIn: 'p', kv: 'kv', rmMilliOhm: 'rm', i0: 'i0',
+    escEfficiency: 'ef', cells: 's', capacityMah: 'c', cellMilliOhm: 'cr', usableFraction: 'uf',
+    peukert: 'pk', avionicsW: 'av', altitudeM: 'al', tempC: 't', ct: 'ct', cp: 'cp', cpScale: 'cs'
+  };
+
   var PRESETS = {
     freestyle: { massG: 650, motors: 4, diameterIn: 5.0, pitchIn: 4.3, ct: 0.100, cp: 0.060, kv: 1750,
       rmMilliOhm: 55, i0: 1.2, escEfficiency: 0.95, cells: 6, capacityMah: 1300, cellMilliOhm: 4.0,
       usableFraction: 0.8, peukert: 1.10, avionicsW: 3.0, altitudeM: 50, tempC: 5, cpScale: 1.0 },
+    longrange: { massG: 800, motors: 4, diameterIn: 7.0, pitchIn: 3.5, ct: 0.108, cp: 0.058, kv: 1300,
+      rmMilliOhm: 85, i0: 1.1, escEfficiency: 0.95, cells: 6, capacityMah: 2200, cellMilliOhm: 5.0,
+      usableFraction: 0.8, peukert: 1.08, avionicsW: 5.0, altitudeM: 50, tempC: 5, cpScale: 1.0 },
     camera: { massG: 1400, motors: 4, diameterIn: 9.4, pitchIn: 4.5, ct: 0.115, cp: 0.057, kv: 920,
       rmMilliOhm: 120, i0: 0.9, escEfficiency: 0.95, cells: 4, capacityMah: 5200, cellMilliOhm: 6.0,
       usableFraction: 0.8, peukert: 1.08, avionicsW: 6.0, altitudeM: 50, tempC: 5, cpScale: 1.0 },
-    heavy: { massG: 4200, motors: 4, diameterIn: 15.0, pitchIn: 5.0, ct: 0.118, cp: 0.060, kv: 400,
-      rmMilliOhm: 90, i0: 1.6, escEfficiency: 0.95, cells: 12, capacityMah: 16000, cellMilliOhm: 3.0,
-      usableFraction: 0.8, peukert: 1.06, avionicsW: 15.0, altitudeM: 50, tempC: 5, cpScale: 1.0 }
+    /* A 12-inch endurance quad: the class where a small change in cell count moves the
+     * verdict, so it is the preset that shows the margin most clearly. */
+    heavy: { massG: 2800, motors: 4, diameterIn: 12.0, pitchIn: 3.8, ct: 0.120, cp: 0.059, kv: 380,
+      rmMilliOhm: 110, i0: 1.0, escEfficiency: 0.95, cells: 6, capacityMah: 6000, cellMilliOhm: 4.0,
+      usableFraction: 0.8, peukert: 1.06, avionicsW: 8.0, altitudeM: 50, tempC: 5, cpScale: 1.0 }
   };
 
+  var lastValid = {};
+  var lastSpoken = '';
+
   function $(id) { return document.getElementById(id); }
-
-  function readInputs() {
-    var out = {};
-    FIELD_IDS.forEach(function (id) {
-      var el = $(id);
-      if (el) { out[id] = el.value === '' ? undefined : Number(el.value); }
-    });
-    var prop = $('propSelect').value;
-    var match = RM.PROPS.filter(function (p) { return p.id === prop; })[0];
-    if (match && prop !== 'custom') {
-      out.ct = match.ct;
-      out.cp = match.cp;
-      if (!$('diameterIn').value) { out.diameterIn = match.diameterIn; }
-    }
-    out.ct = Number($('ct').value);
-    out.cp = Number($('cp').value);
-    out.cpScale = Number($('cpScale').value);
-    return out;
-  }
-
-  function writeInputs(obj) {
-    FIELD_IDS.forEach(function (id) {
-      if (typeof obj[id] !== 'undefined' && $(id)) { $(id).value = obj[id]; }
-    });
-    $('ct').value = obj.ct != null ? obj.ct : 0.1;
-    $('cp').value = obj.cp != null ? obj.cp : 0.060;
-    $('cpScale').value = obj.cpScale != null ? obj.cpScale : 1.0;
-  }
 
   function fmt(x, digits) {
     if (x === null || typeof x === 'undefined' || !isFinite(x)) { return '—'; }
     return x.toFixed(digits);
   }
 
+  /* ── inputs ─────────────────────────────────────────── */
+
+  /* A blank or out-of-range field keeps the last value it had, and says so.
+   * Silently substituting the model default is how a person computes the wrong aircraft. */
+  function checkFields() {
+    var raw = {}, bad = [];
+    FIELD_IDS.concat(['ct', 'cp', 'cpScale']).forEach(function (id) {
+      var el = $(id);
+      if (!el) { return; }
+      var text = el.value.trim();
+      raw[id] = text;
+      var issue = RM.checkField(id, text);
+      var err = $(id + 'Err');
+      if (!issue) {
+        el.classList.remove('is-bad');
+        el.removeAttribute('aria-invalid');
+        if (err) { err.textContent = ''; }
+        lastValid[id] = Number(text);
+        return;
+      }
+      bad.push(id);
+      el.classList.add('is-bad');
+      el.setAttribute('aria-invalid', 'true');
+      if (err) {
+        var held = typeof lastValid[id] !== 'undefined' ? lastValid[id] : RM.defaults()[id];
+        err.textContent = issue.issue === 'blank'
+          ? 'Needs a number (' + issue.lo + '–' + issue.hi + '); still using ' + held + '.'
+          : issue.issue === 'range'
+            ? 'Outside ' + issue.lo + '–' + issue.hi + '; still using ' + held + '.'
+            : 'Not a number; still using ' + held + '.';
+      }
+    });
+    return bad;
+  }
+
+  function readInputs() {
+    checkFields();
+    var out = {};
+    FIELD_IDS.forEach(function (id) {
+      var v = typeof lastValid[id] !== 'undefined' ? lastValid[id] : RM.defaults()[id];
+      out[id] = Number(v);
+    });
+    var prop = $('propSelect').value;
+    var match = RM.PROPS.filter(function (p) { return p.id === prop; })[0];
+    if (match && prop !== 'custom') {
+      out.ct = match.ct;
+      out.cp = match.cp;
+      if (!lastValid.diameterIn) { out.diameterIn = match.diameterIn; }
+    }
+    out.ct = Number(lastValid.ct);
+    out.cp = Number(lastValid.cp);
+    out.cpScale = Number(lastValid.cpScale);
+    return out;
+  }
+
+  function writeInputs(obj) {
+    FIELD_IDS.concat(['ct', 'cp', 'cpScale']).forEach(function (id) {
+      if (typeof obj[id] !== 'undefined' && $(id)) {
+        $(id).value = obj[id];
+        lastValid[id] = Number(obj[id]);
+        var err = $(id + 'Err');
+        if (err) { err.textContent = ''; }
+        $(id).classList.remove('is-bad');
+        $(id).removeAttribute('aria-invalid');
+      }
+    });
+  }
+
+  /* ── screen ─────────────────────────────────────────── */
+
+  /* One solve per animation frame: typing in a field should not queue six of them. */
+  var queued = false;
+  function scheduleRender() {
+    if (queued) { return; }
+    queued = true;
+    var run = function () { queued = false; render(); };
+    if (window.requestAnimationFrame) { window.requestAnimationFrame(run); } else { setTimeout(run, 16); }
+  }
+
   function render() {
     var inputs = readInputs();
-    var r = RM.solve(inputs);
-    var verdict = $('verdict');
-    var box = $('verdictBox');
+    var r = RM.analysis(inputs);
 
     var cls = 'is-no', title = 'No Hover With This Configuration', tag = 'NO HOVER';
     if (r.feasible) {
@@ -715,14 +1081,44 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       if (thr < 0.6 && r.enduranceMin >= 4) { cls = 'is-ok'; title = 'Hover Margin Sufficient'; tag = 'FLY'; }
       else { cls = 'is-warn'; title = 'Hover Possible — Thin Margin'; tag = 'WATCH'; }
     }
-    verdict.className = 'verdict ' + cls;
-    box.textContent = title;
+    $('verdict').className = 'verdict ' + cls;
+    $('verdictBox').textContent = title;
     $('verdictTag').textContent = tag;
 
     $('mEndurance').innerHTML = r.feasible ? fmt(r.enduranceMin, 1) + '<span>min</span>' : '—';
     $('mThrottle').innerHTML = r.feasible ? Math.round(r.hoverThrottle * 100) + '<span>%</span>' : '—';
     $('mTw').innerHTML = fmt(r.twRatio, 2) + '<span>×</span>';
     $('mMargin').innerHTML = r.maxHoverMassG ? fmt(r.maxHoverMassG / 1000, 2) + '<span>kg</span>' : '—';
+
+    /* The band and the over-limit line: what the coefficients leave open, and how far
+     * this build sits from the mass where hover stops. */
+    var band = [];
+    if (r.feasible && r.enduranceHi && r.enduranceLo) {
+      band.push('If C<sub>P</sub> is 20% off in either direction, hover is <b>' +
+        r.enduranceLo.toFixed(1) + '–' + r.enduranceHi.toFixed(1) + ' min</b>.');
+    }    if (r.maxHoverMassG) {
+      if (r.feasible) {
+        band.push('This build is <b>' + ((r.maxHoverMassG - r.inputs.massG) / 1000).toFixed(2) +
+          ' kg</b> below the mass where hover stops.');
+      } else if (r.massOverLimitG !== null) {
+        band.push('Hover stops at <b>' + (r.maxHoverMassG / 1000).toFixed(2) + ' kg</b>: this build is ' +
+          (r.massOverLimitG / 1000).toFixed(2) + ' kg above it.');
+      }
+    }
+    $('bandNote').innerHTML = band.join(' ');
+
+    /* The gauge: this build against the mass where hover stops. */
+    if (r.maxHoverMassG) {
+      var share = Math.min(1, r.inputs.massG / r.maxHoverMassG);
+      $('gaugeFill').style.width = (share * 100).toFixed(1) + '%';
+      $('gaugeNow').textContent = 'this build ' + (r.inputs.massG / 1000).toFixed(2) + ' kg (' +
+        Math.round(share * 100) + '% of the limit)';
+      $('gaugeLimit').textContent = 'limit ' + (r.maxHoverMassG / 1000).toFixed(2) + ' kg';
+    } else {
+      $('gaugeFill').style.width = '0%';
+      $('gaugeNow').textContent = 'this build ' + (r.inputs.massG / 1000).toFixed(2) + ' kg';
+      $('gaugeLimit').textContent = 'no hover at any mass';
+    }
 
     var rows = [
       ['Hover RPM', r.hoverRpm ? Math.round(r.hoverRpm) + ' rpm' : '—'],
@@ -731,15 +1127,18 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       ['Discharge rate', r.cRate !== undefined ? fmt(r.cRate, 1) + ' C' : '—'],
       ['Shaft power, total', r.shaftTotalW ? fmt(r.shaftTotalW, 0) + ' W' : '—'],
       ['Pack input', r.hoverPowerW ? fmt(r.hoverPowerW, 0) + ' W' : '—'],
+      ['Specific thrust', r.specificThrust ? fmt(r.specificThrust, 2) + ' g/W' : '—'],
       ['Figure of merit (FoM)', r.fom ? fmt(r.fom, 2) : '—'],
       ['Usable capacity', r.usableAh ? Math.round(r.usableAh * 1000) + ' mAh' : '—'],
-      ['Max thrust-to-weight', fmt(r.twRatio, 2) + ' : 1'],
-      ['Pack current at full throttle', r.maxPackCurrent ? fmt(r.maxPackCurrent, 1) + ' A' : '—'],
+      ['Max thrust-to-weight (nominal pack)', fmt(r.twRatio, 2) + ' : 1'],
+      ['Max thrust per motor', fmt(r.maxThrustPerMotor, 2) + ' N'],
+      ['Pack current at maximum', r.maxPackCurrent !== null ? fmt(r.maxPackCurrent, 1) + ' A' : '—'],
+      ['Pack ceiling', r.packCeilingW ? Math.round(r.packCeilingW) + ' W' : '—'],
+      ['Hover limit (with pack sag)', r.maxHoverMassG ? Math.round(r.maxHoverMassG) + ' g' : '—'],
       ['Avionics share', r.avionicsShare !== undefined ? Math.round(r.avionicsShare * 100) + '%' : '—'],
       ['Air density', fmt(r.rho, 3) + ' kg/m³']
     ];
-    var detail = $('detailRows');
-    detail.innerHTML = rows.map(function (row) {
+    $('detailRows').innerHTML = rows.map(function (row) {
       return '<div><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
     }).join('');
 
@@ -749,13 +1148,38 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       list.push('Only ' + Math.round(r.powerMargin * 100) + '% of the power headroom to max thrust is left. Watch for throttle saturation in the climb.');
     }
     alerts.innerHTML = list.map(function (w) {
-      var bad = /no hover|not enough|short by|almost nothing/i.test(w);
+      var bad = /no hover|not enough|short by|almost nothing|cannot deliver/i.test(w);
       return '<li' + (bad ? ' class="bad"' : '') + '>' + w + '</li>';
     }).join('');
 
+    $('verdictHint').textContent = r.feasible
+      ? 'FLY below 60% hover throttle and four minutes; WATCH in between; NO HOVER when the chain cannot hold the mass.'
+      : 'Change one field and the verdict moves: the levers below show which one buys the most.';
+
     drawChart(r);
+    drawLevers(r);
+    drawCurveTable(r);
+    drawPrintInputs(r);
+    updatePhoneBar(r);
+    var spoken = tag + ' · ' + (r.feasible ? r.enduranceMin.toFixed(1) + ' minutes at ' +
+      Math.round(r.hoverThrottle * 100) + ' percent throttle' : 'no hover');
+    if (spoken !== lastSpoken) {
+      lastSpoken = spoken;
+      $('statusLine').textContent = spoken;
+    }
     return r;
   }
+
+  function updatePhoneBar(r) {
+    var feasible = r.feasible;
+    $('pbTag').textContent = feasible ? ($('verdictTag').textContent) : 'NO HOVER';
+    $('pbNum').textContent = feasible ? r.enduranceMin.toFixed(1) + ' min' : '—';
+    $('pbSub').textContent = feasible ? Math.round(r.hoverThrottle * 100) + '% throttle · limit ' +
+      (r.maxHoverMassG / 1000).toFixed(2) + ' kg' : 'hover limit ' + (r.maxHoverMassG ? (r.maxHoverMassG / 1000).toFixed(2) + ' kg' : '—');
+    $('phoneBar').dataset.verdict = $('verdict').className.replace('verdict ', '');
+  }
+
+  /* ── chart ──────────────────────────────────────────── */
 
   function drawChart(r) {
     var canvas = $('chart');
@@ -769,9 +1193,21 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
 
     var base = r.inputs;
     var from = Math.max(50, base.massG * 0.55), to = base.massG * 1.45;
-    var series = RM.sweep(base, 'massG', from, to, 48);
+    var STEPS = 24;
+    function seriesAt(scale) {
+      var probe = {}, k;
+      for (k in base) { if (Object.prototype.hasOwnProperty.call(base, k)) { probe[k] = base[k]; } }
+      probe.cpScale = base.cpScale * scale;
+      return RM.sweep(probe, 'massG', from, to, STEPS);
+    }
+    var series = seriesAt(1);
+    var longSeries = seriesAt(0.8);    /* a lower power coefficient flies longer */
+    var shortSeries = seriesAt(1.2);
+
     var maxY = 0;
-    series.forEach(function (p) { if (p.endurance > maxY) { maxY = p.endurance; } });
+    [series, longSeries, shortSeries].forEach(function (set) {
+      set.forEach(function (p) { if (p.endurance > maxY) { maxY = p.endurance; } });
+    });
     maxY = Math.max(maxY, 4) * 1.15;
 
     var padL = 46, padR = 16, padT = 18, padB = 34;
@@ -792,15 +1228,32 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     ctx.fillText(Math.round(from) + ' g', padL, h - 12);
     ctx.fillText(Math.round(to) + ' g', w - padR - 40, h - 12);
 
+    /* The band: everything between the two coefficient cases, where both still fly */
+    ctx.fillStyle = 'rgba(14, 124, 107, 0.14)';
+    ctx.beginPath();
+    var started = false;
+    for (var j = 0; j < longSeries.length; j++) {
+      var up = longSeries[j], dn = shortSeries[j];
+      if (!up.feasible || !dn.feasible) { continue; }
+      var px = x(up.x);
+      if (!started) { ctx.moveTo(px, y(up.endurance)); started = true; } else { ctx.lineTo(px, y(up.endurance)); }
+    }
+    for (var k2 = shortSeries.length - 1; k2 >= 0; k2--) {
+      var dn2 = shortSeries[k2], up2 = longSeries[k2];
+      if (!up2.feasible || !dn2.feasible) { continue; }
+      ctx.lineTo(x(dn2.x), y(dn2.endurance));
+    }
+    if (started) { ctx.closePath(); ctx.fill(); }
+
     /* Curve: solid while it flies, broken once hover is impossible */
     ctx.lineWidth = 2.4;
     ctx.strokeStyle = '#0e7c6b';
     ctx.beginPath();
-    var started = false;
+    started = false;
     series.forEach(function (p) {
       if (!p.feasible) { started = false; return; }
-      var px = x(p.x), py = y(p.endurance);
-      if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+      var px2 = x(p.x), py = y(p.endurance);
+      if (!started) { ctx.moveTo(px2, py); started = true; } else { ctx.lineTo(px2, py); }
     });
     ctx.stroke();
 
@@ -812,28 +1265,108 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       ctx.fillStyle = '#17211f';
       ctx.font = '600 12px ui-monospace, monospace';
       var label = fmt(r.enduranceMin, 1) + ' min @ ' + Math.round(base.massG) + 'g';
-      var lx = Math.min(mx + 10, w - padR - ctx.measureText(label).width);
       ctx.fillText(label, Math.max(padL + 4, mx - 10 - ctx.measureText(label).width), my - 10);
     }
 
-    /* hover limit line */
-    var boundary = series.filter(function (p) { return p.feasible; });
-    if (boundary.length && boundary.length < series.length) {
-      var last = boundary[boundary.length - 1].x;
+    /* hover limit line, from the same bisection the tile reports */
+    if (r.maxHoverMassG && r.maxHoverMassG < to) {
+      var lx = x(r.maxHoverMassG);
       ctx.strokeStyle = '#a8411c';
       ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(x(last), padT); ctx.lineTo(x(last), h - padB); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(lx, padT); ctx.lineTo(lx, h - padB); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#a8411c';
       ctx.font = '11px ui-monospace, monospace';
-      ctx.fillText('Hover limit ' + Math.round(last) + 'g', Math.min(x(last) + 6, w - 110), padT + 12);
+      var llabel = 'Hover limit ' + Math.round(r.maxHoverMassG) + 'g';
+      ctx.fillText(llabel, Math.min(lx + 6, w - padR - ctx.measureText(llabel).width), padT + 12);
+    }
+
+    var note = $('chartNote');
+    if (r.maxHoverMassG && r.maxHoverMassG >= to) {
+      note.textContent = 'The hover limit (' + (r.maxHoverMassG / 1000).toFixed(2) +
+        ' kg) sits to the right of this window; the bar above shows how far this build is from it.';
+    } else if (!r.maxHoverMassG) {
+      note.textContent = 'No mass in the model\u2019s range hovers with this chain.';
+    } else {
+      note.textContent = '';
     }
   }
 
+  /* ── tables ─────────────────────────────────────────── */
+
+  function drawLevers(r) {
+    var table = $('levers');
+    var head = '<thead><tr><th scope="col">Change one field</th><th scope="col">Hover time</th>' +
+      '<th scope="col">Change</th><th scope="col">Hover throttle</th></tr></thead>';
+    var body = r.levers.map(function (row) {
+      var delta;
+      if (!row.feasible) { delta = '<span class="flat">no hover</span>'; }
+      else if (row.deltaMin === null) { delta = '<span class="flat">—</span>'; }
+      else if (Math.abs(row.deltaMin) < 0.05) { delta = '<span class="flat">±0.0 min</span>'; }
+      else {
+        delta = '<span class="' + (row.deltaMin > 0 ? 'up' : 'down') + '">' +
+          (row.deltaMin > 0 ? '+' : '−') + Math.abs(row.deltaMin).toFixed(1) + ' min</span>';
+      }
+      var time = row.feasible ? row.enduranceMin.toFixed(1) + ' min' : '—';
+      var thr = row.feasible ? Math.round(row.throttle * 100) + '%' : '—';
+      return '<tr><th scope="row">' + row.label + '<small>' + row.detail + '</small></th>' +
+        '<td>' + time + '</td><td>' + delta + '</td><td>' + thr + '</td></tr>';
+    }).join('');
+    table.innerHTML = head + '<tbody>' + body + '</tbody>';
+  }
+
+  /* The print sheet carries the entered fields as a table, because the live form is
+   * hidden on paper and a build log needs the numbers it was computed from. */
+  function drawPrintInputs(r) {
+    var i = r.inputs;
+    var prop = $('propSelect').value;
+    var propLabel = (RM.PROPS.filter(function (p) { return p.id === prop; })[0] || {}).label || 'Custom';
+    var rows = [
+      ['Takeoff mass', i.massG + ' g'], ['Motors', i.motors], ['Avionics draw', i.avionicsW + ' W'],
+      ['Propeller', propLabel], ['Diameter', i.diameterIn.toFixed(1) + ' in'], ['Pitch', i.pitchIn.toFixed(1) + ' in'],
+      ['C_T / C_P / scale', i.ct.toFixed(3) + ' / ' + i.cp.toFixed(3) + ' / ' + i.cpScale.toFixed(3)],
+      ['Motor Kv', i.kv + ' rpm/V'], ['Motor resistance', i.rmMilliOhm + ' mΩ'], ['No-load current', i.i0 + ' A'],
+      ['ESC efficiency', i.escEfficiency], ['Cells in series', i.cells + 'S'], ['Capacity', i.capacityMah + ' mAh'],
+      ['Cell resistance', i.cellMilliOhm + ' mΩ'], ['Usable fraction', i.usableFraction], ['Peukert', i.peukert],
+      ['Altitude / temperature', i.altitudeM + ' m / ' + i.tempC + ' °C']
+    ];
+    $('printInputs').innerHTML = rows.map(function (row) {
+      return '<div><dt>' + row[0] + '</dt><dd>' + row[1] + '</dd></div>';
+    }).join('');
+    var now = new Date();
+    $('printMeta').textContent = 'RotorMargin · printed ' + now.toISOString().slice(0, 10) +
+      ' · jin010511.github.io/RotorMargin · every field above is in the shared link, so this sheet can be reproduced.';
+  }
+
+  function drawCurveTable(r) {
+    var base = r.inputs;
+    var from = Math.max(50, base.massG * 0.55), to = base.massG * 1.45;
+    var series = RM.sweep(base, 'massG', from, to, 10);
+    var head = '<thead><tr><th scope="col">Takeoff mass</th><th scope="col">Hover time</th>' +
+      '<th scope="col">Hover throttle</th><th scope="col">Pack current</th></tr></thead>';
+    var body = series.map(function (p) {
+      return '<tr><th scope="row">' + Math.round(p.x) + ' g</th><td>' +
+        (p.feasible ? p.endurance.toFixed(1) + ' min' : 'no hover') + '</td><td>' +
+        (p.feasible ? Math.round(p.throttle * 100) + '%' : '—') + '</td><td>' +
+        (p.feasible && p.packCurrent !== null ? p.packCurrent.toFixed(1) + ' A' : '—') + '</td></tr>';
+    }).join('');
+    $('curveTable').innerHTML = '<caption>Hover time against takeoff mass for this hardware</caption>' + head +
+      '<tbody>' + body + '</tbody>';
+  }
+
+  /* ── presets, calibration, sharing ──────────────────── */
+
   function applyPreset(name) {
     writeInputs(PRESETS[name]);
-    /* A preset propeller may not match a list entry, so it is shown as Custom */
-    $('propSelect').value = 'custom';
+    /* Show the propeller by name when the preset is one of the listed props. */
+    var preset = PRESETS[name];
+    var match = RM.PROPS.filter(function (p) {
+      return p.id !== 'custom' && p.diameterIn === preset.diameterIn && p.pitchIn === preset.pitchIn;
+    })[0];
+    $('propSelect').value = match ? match.id : 'custom';
+    document.querySelectorAll('[data-preset]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-preset') === name ? 'true' : 'false');
+    });
     render();
   }
 
@@ -846,16 +1379,99 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
     }
     var res = RM.calibrate(readInputs(), measured);
     if (!res) { out.textContent = 'These specs cannot be fitted. Adjust the coefficients by hand.'; return; }
+    lastValid.cpScale = Number(res.cpScale.toFixed(3));
     $('cpScale').value = res.cpScale.toFixed(3);
     var r = render();
     out.textContent = 'C_P scale set to ' + res.cpScale.toFixed(3) + '. Predicted pack current ' +
       res.predictedCurrent.toFixed(1) + ' A → hover ' + (r.feasible ? r.enduranceMin.toFixed(1) : '—') +
-      ' min. The scale is not saved anywhere, so write the value down if you want to keep it.';
+      ' min. The scale goes into the shared link below, so it survives a reload if you copy that link.';
+  }
+
+  function buildHash() {
+    var inputs = readInputs();
+    var parts = [];
+    Object.keys(HASH_KEYS).forEach(function (key) {
+      var v = inputs[key];
+      if (typeof v === 'undefined' || v === null || !isFinite(v)) { return; }
+      parts.push(HASH_KEYS[key] + '=' + Number(v));
+    });
+    return '#v=1&' + parts.join('&');
+  }
+
+  function readHash() {
+    var raw = (location.hash || '').replace(/^#/, '');
+    if (!raw || raw.indexOf('v=1') < 0) { return false; }
+    var params = {};
+    raw.split('&').forEach(function (pair) {
+      var bits = pair.split('=');
+      if (bits.length === 2) { params[bits[0]] = bits[1]; }
+    });
+    var obj = {}, found = false;
+    Object.keys(HASH_KEYS).forEach(function (key) {
+      var v = params[HASH_KEYS[key]];
+      if (typeof v !== 'undefined' && isFinite(Number(v))) { obj[key] = Number(v); found = true; }
+    });
+    if (!found) { return false; }
+    writeInputs(obj);
+    $('propSelect').value = 'custom';
+    return true;
+  }
+
+  function summaryText(r) {
+    var i = r.inputs;
+    var lines = [];
+    lines.push('RotorMargin — hover margin sheet');
+    lines.push('Verdict: ' + $('verdictTag').textContent + ' · ' +
+      (r.feasible ? r.enduranceMin.toFixed(1) + ' min at ' + Math.round(r.hoverThrottle * 100) + '% hover throttle' : 'no hover at this mass') +
+      ' · max thrust-to-weight ' + r.twRatio.toFixed(2) + ' ×');
+    if (r.enduranceLo && r.enduranceHi) {
+      lines.push('Hover time with C_P ±20%: ' + r.enduranceLo.toFixed(1) + '–' + r.enduranceHi.toFixed(1) + ' min');
+    }
+    lines.push('Hover limit (heaviest mass this chain holds): ' + (r.maxHoverMassG ? (r.maxHoverMassG / 1000).toFixed(2) + ' kg' : '—'));
+    lines.push('');
+    lines.push('Airframe: ' + i.massG + ' g, ' + i.motors + ' motors, avionics ' + i.avionicsW + ' W');
+    lines.push('Propeller: ' + i.diameterIn.toFixed(1) + 'x' + i.pitchIn.toFixed(1) + ' in, C_T ' + i.ct.toFixed(3) +
+      ', C_P ' + i.cp.toFixed(3) + ' × ' + i.cpScale.toFixed(3));
+    lines.push('Motor: ' + i.kv + ' Kv, ' + i.rmMilliOhm + ' mΩ, no-load ' + i.i0 + ' A, ESC ' + Math.round(i.escEfficiency * 100) + '%');
+    lines.push('Pack: ' + i.cells + 'S ' + i.capacityMah + ' mAh, ' + i.cellMilliOhm + ' mΩ/cell, usable ' +
+      Math.round(i.usableFraction * 100) + '%, Peukert ' + i.peukert.toFixed(2));
+    lines.push('Air: ' + r.rho.toFixed(3) + ' kg/m3 at ' + i.altitudeM + ' m, ' + i.tempC + ' C');
+    if (r.feasible) {
+      lines.push('Hover: ' + Math.round(r.hoverRpm) + ' rpm, ' + r.motorCurrent.toFixed(2) + ' A per motor, ' +
+        r.packCurrent.toFixed(1) + ' A pack, ' + Math.round(r.hoverPowerW) + ' W, ' + r.specificThrust.toFixed(2) + ' g/W');
+    }
+    var notes = r.warnings.length ? ['Warnings: ' + r.warnings.join(' | ')] : [];
+    return lines.concat(notes).join('\n');
+  }
+
+  function copyText(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function note(msg) {
+    var el = $('shareNote');
+    el.textContent = msg;
   }
 
   function init() {
-    RM.PROPS.forEach(function (p) {
-      var opt = document.createElement('option');
+    RM.PROPS.forEach(function (p) {      var opt = document.createElement('option');
       opt.value = p.id;
       opt.textContent = p.label;
       $('propSelect').appendChild(opt);
@@ -869,28 +1485,71 @@ t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
         $('pitchIn').value = p.pitchIn.toFixed(1);
         $('ct').value = p.ct;
         $('cp').value = p.cp;
+        lastValid.diameterIn = p.diameterIn;
+        lastValid.pitchIn = p.pitchIn;
+        lastValid.ct = p.ct;
+        lastValid.cp = p.cp;
       }
       render();
     });
 
     FIELD_IDS.concat(['ct', 'cp', 'cpScale']).forEach(function (id) {
       var el = $(id);
-      if (el) { el.addEventListener('input', render); el.addEventListener('change', render); }
+      if (el) {
+        el.addEventListener('input', scheduleRender);
+        el.addEventListener('change', scheduleRender);
+      }
     });
 
     document.querySelectorAll('[data-preset]').forEach(function (btn) {
       btn.addEventListener('click', function () { applyPreset(this.getAttribute('data-preset')); });
     });
     $('calibrateBtn').addEventListener('click', calibrate);
-    window.addEventListener('resize', function () { render(); });
 
-    writeInputs(PRESETS.freestyle);
-    $('propSelect').value = '5x4.3x3';
+    $('btnLink').addEventListener('click', function () {
+      var hash = buildHash();
+      try { history.replaceState(null, '', hash); } catch (e) { location.hash = hash; }
+      copyText(location.href).then(function (ok) {
+        note(ok ? 'Link copied. It reopens this build with every field as it is now.'
+                : 'Clipboard blocked — the address bar now holds the link; copy it from there.');
+      });
+    });
+    $('btnSummary').addEventListener('click', function () {
+      var r = render();
+      copyText(summaryText(r)).then(function (ok) {
+        note(ok ? 'Summary copied as plain text.' : 'Clipboard blocked — select the numbers above and copy by hand.');
+      });
+    });
+    $('btnPrint').addEventListener('click', function () {
+      note('Opening the print sheet: verdict, numbers, curve and levers.');
+      window.print();
+    });
+    $('btnReset').addEventListener('click', function () {
+      applyPreset('freestyle');
+      $('calibOut').textContent = '';
+      try { history.replaceState(null, '', location.pathname); } catch (e) { /* file:// keeps the hash */ }
+      note('Back to the 5-inch freestyle build.');
+    });
+
+    window.addEventListener('resize', scheduleRender);
+
+    /* A print sheet shows what a closed <details> would hide, and puts the built-in
+     * input table in place of the live form. */
+    window.addEventListener('beforeprint', function () {
+      document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+      render();
+    });
+
+    if (!readHash()) {
+      writeInputs(PRESETS.freestyle);
+      $('propSelect').value = '5x4.3x3';
+      document.querySelector('[data-preset="freestyle"]').setAttribute('aria-pressed', 'true');
+    }
     render();
   }
 
-  window.RMApp = { render: render, readInputs: readInputs, writeInputs: writeInputs, presets: PRESETS };
-  document.addEventListener('DOMContentLoaded', init);
+  window.RMApp = { render: render, readInputs: readInputs, writeInputs: writeInputs,
+    presets: PRESETS, summary: summaryText, hash: buildHash };  document.addEventListener('DOMContentLoaded', init);
 })();
 </script>
 </body>

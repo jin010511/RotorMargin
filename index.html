@@ -9,6 +9,7 @@
 <style>/*__CSS__*/</style>
 </head>
 <body>
+<a class="skip" href="#verdict">Skip to the verdict</a>
 <div class="shell">
 
 <header class="top">
@@ -16,23 +17,35 @@
     <small>Whether a propeller, motor and battery combination lifts, for how many minutes, and which limit it reaches first</small>
   </h1>
   <div class="ref">
-    STEM For Tomorrow 2026 · Solo entry<br>
-    Kim Jin-gyu (Hanseo University, Unmanned Aircraft Systems; on leave)
+    <span class="ref-line">STEM For Tomorrow 2026 · Solo entry</span>
+    <span class="ref-line">Kim Jin-gyu (Hanseo University, Unmanned Aircraft Systems; on leave)</span>
+    <span class="free">Free · no account · one file · works offline</span>
   </div>
 </header>
+
+<!-- A phone shows the verdict above the fold, then the fields underneath it. -->
+<div class="phone-bar" id="phoneBar" aria-hidden="true">
+  <span class="pb-tag" id="pbTag">FLY</span>
+  <span class="pb-num" id="pbNum">—</span>
+  <span class="pb-sub" id="pbSub">hover</span>
+  <a class="pb-jump" href="#inputs">Inputs</a>
+</div>
 
 <main class="layout">
 
   <!-- ── inputs ───────────────────────────────────────── -->
-  <form id="inputs" class="side" onsubmit="return false;">
+  <form id="inputs" class="side" onsubmit="return false;" autocomplete="off">
     <fieldset>
       <legend>Airframe</legend>
       <div class="row"><label for="massG">Takeoff mass</label>
-        <div><input type="number" id="massG" min="20" max="200000" step="10" value="650" inputmode="decimal"><span class="unit">g</span></div></div>
+        <div><input type="number" id="massG" min="20" max="200000" step="10" value="650" inputmode="decimal" aria-describedby="massGErr"><span class="unit">g</span></div></div>
+      <p class="err" id="massGErr" role="alert"></p>
       <div class="row"><label for="motors">Motors</label>
-        <div><input type="number" id="motors" min="1" max="12" step="1" value="4" inputmode="numeric"></div></div>
+        <div><input type="number" id="motors" min="1" max="12" step="1" value="4" inputmode="numeric" aria-describedby="motorsErr"></div></div>
+      <p class="err" id="motorsErr" role="alert"></p>
       <div class="row"><label for="avionicsW">Avionics draw</label>
-        <div><input type="number" id="avionicsW" min="0" max="200" step="0.5" value="3" inputmode="decimal"><span class="unit">W</span></div></div>
+        <div><input type="number" id="avionicsW" min="0" max="200" step="0.5" value="3" inputmode="decimal" aria-describedby="avionicsWErr"><span class="unit">W</span></div></div>
+      <p class="err" id="avionicsWErr" role="alert"></p>
       <p class="hint">Power used outside the propulsion chain: receiver, GPS, camera, VTX.</p>
     </fieldset>
 
@@ -41,66 +54,85 @@
       <div class="row wide"><label for="propSelect">Propeller</label>
         <select id="propSelect"></select></div>
       <div class="row"><label for="diameterIn">Diameter</label>
-        <div><input type="number" id="diameterIn" min="1" max="60" step="0.1" value="5" inputmode="decimal"><span class="unit">in</span></div></div>
+        <div><input type="number" id="diameterIn" min="1" max="60" step="0.1" value="5" inputmode="decimal" aria-describedby="diameterInErr"><span class="unit">in</span></div></div>
+      <p class="err" id="diameterInErr" role="alert"></p>
       <div class="row"><label for="pitchIn">Pitch</label>
-        <div><input type="number" id="pitchIn" min="0" max="30" step="0.1" value="4.3" inputmode="decimal"><span class="unit">in</span></div></div>
+        <div><input type="number" id="pitchIn" min="0" max="30" step="0.1" value="4.3" inputmode="decimal" aria-describedby="pitchInErr"><span class="unit">in</span></div></div>
+      <p class="err" id="pitchInErr" role="alert"></p>
       <div class="row"><label for="kv">Motor Kv</label>
-        <div><input type="number" id="kv" min="50" max="12000" step="10" value="1750" inputmode="numeric"><span class="unit">rpm/V</span></div></div>
+        <div><input type="number" id="kv" min="50" max="12000" step="10" value="1750" inputmode="numeric" aria-describedby="kvErr"><span class="unit">rpm/V</span></div></div>
+      <p class="err" id="kvErr" role="alert"></p>
       <div class="row"><label for="rmMilliOhm">Motor resistance</label>
-        <div><input type="number" id="rmMilliOhm" min="1" max="2000" step="1" value="55" inputmode="numeric"><span class="unit">mΩ</span></div></div>
+        <div><input type="number" id="rmMilliOhm" min="1" max="2000" step="1" value="55" inputmode="numeric" aria-describedby="rmMilliOhmErr"><span class="unit">mΩ</span></div></div>
+      <p class="err" id="rmMilliOhmErr" role="alert"></p>
       <div class="row"><label for="i0">No-load current</label>
-        <div><input type="number" id="i0" min="0" max="20" step="0.1" value="1.2" inputmode="decimal"><span class="unit">A</span></div></div>
+        <div><input type="number" id="i0" min="0" max="20" step="0.1" value="1.2" inputmode="decimal" aria-describedby="i0Err"><span class="unit">A</span></div></div>
+      <p class="err" id="i0Err" role="alert"></p>
       <div class="row"><label for="escEfficiency">ESC efficiency</label>
-        <div><input type="number" id="escEfficiency" min="0.7" max="1" step="0.01" value="0.95" inputmode="decimal"><span class="unit">−</span></div></div>
+        <div><input type="number" id="escEfficiency" min="0.7" max="1" step="0.01" value="0.95" inputmode="decimal" aria-describedby="escEfficiencyErr"><span class="unit">−</span></div></div>
+      <p class="err" id="escEfficiencyErr" role="alert"></p>
       <p class="hint">Motor resistance and no-load current get exact once you enter the manufacturer's table or a bench measurement.</p>
     </fieldset>
 
     <fieldset>
       <legend>Battery</legend>
       <div class="row"><label for="cells">Cells in series</label>
-        <div><input type="number" id="cells" min="1" max="14" step="1" value="6" inputmode="numeric"><span class="unit">S</span></div></div>
+        <div><input type="number" id="cells" min="1" max="14" step="1" value="6" inputmode="numeric" aria-describedby="cellsErr"><span class="unit">S</span></div></div>
+      <p class="err" id="cellsErr" role="alert"></p>
       <div class="row"><label for="capacityMah">Capacity</label>
-        <div><input type="number" id="capacityMah" min="50" max="100000" step="50" value="1300" inputmode="numeric"><span class="unit">mAh</span></div></div>
+        <div><input type="number" id="capacityMah" min="50" max="100000" step="50" value="1300" inputmode="numeric" aria-describedby="capacityMahErr"><span class="unit">mAh</span></div></div>
+      <p class="err" id="capacityMahErr" role="alert"></p>
       <div class="row"><label for="cellMilliOhm">Cell resistance</label>
-        <div><input type="number" id="cellMilliOhm" min="0.5" max="40" step="0.1" value="4" inputmode="decimal"><span class="unit">mΩ</span></div></div>
+        <div><input type="number" id="cellMilliOhm" min="0.5" max="40" step="0.1" value="4" inputmode="decimal" aria-describedby="cellMilliOhmErr"><span class="unit">mΩ</span></div></div>
+      <p class="err" id="cellMilliOhmErr" role="alert"></p>
       <div class="row"><label for="usableFraction">Usable fraction</label>
-        <div><input type="number" id="usableFraction" min="0.3" max="1" step="0.05" value="0.8" inputmode="decimal"><span class="unit">−</span></div></div>
+        <div><input type="number" id="usableFraction" min="0.3" max="1" step="0.05" value="0.8" inputmode="decimal" aria-describedby="usableFractionErr"><span class="unit">−</span></div></div>
+      <p class="err" id="usableFractionErr" role="alert"></p>
       <div class="row"><label for="peukert">Peukert exponent</label>
-        <div><input type="number" id="peukert" min="1" max="1.4" step="0.01" value="1.1" inputmode="decimal"><span class="unit">k</span></div></div>
+        <div><input type="number" id="peukert" min="1" max="1.4" step="0.01" value="1.1" inputmode="decimal" aria-describedby="peukertErr"><span class="unit">k</span></div></div>
+      <p class="err" id="peukertErr" role="alert"></p>
       <p class="hint">A usable fraction of 0.8 leaves a landing reserve. A new pack measures 3–8 mΩ per cell.</p>
     </fieldset>
 
     <fieldset>
       <legend>Flight conditions</legend>
       <div class="row"><label for="altitudeM">Altitude</label>
-        <div><input type="number" id="altitudeM" min="0" max="5000" step="10" value="50" inputmode="numeric"><span class="unit">m</span></div></div>
+        <div><input type="number" id="altitudeM" min="0" max="5000" step="10" value="50" inputmode="numeric" aria-describedby="altitudeMErr"><span class="unit">m</span></div></div>
+      <p class="err" id="altitudeMErr" role="alert"></p>
       <div class="row"><label for="tempC">Air temperature</label>
-        <div><input type="number" id="tempC" min="-30" max="50" step="1" value="5" inputmode="numeric"><span class="unit">°C</span></div></div>
+        <div><input type="number" id="tempC" min="-30" max="50" step="1" value="5" inputmode="numeric" aria-describedby="tempCErr"><span class="unit">°C</span></div></div>
+      <p class="err" id="tempCErr" role="alert"></p>
       <p class="hint">The hotter the day and the higher the site, the more RPM the same thrust needs.</p>
     </fieldset>
 
     <fieldset>
       <legend>Propeller coefficients</legend>
       <div class="row"><label for="ct">C<sub>T</sub> (thrust coefficient)</label>
-        <div><input type="number" id="ct" min="0.02" max="0.25" step="0.001" value="0.1" inputmode="decimal"></div></div>
+        <div><input type="number" id="ct" min="0.02" max="0.25" step="0.001" value="0.1" inputmode="decimal" aria-describedby="ctErr"></div></div>
+      <p class="err" id="ctErr" role="alert"></p>
       <div class="row"><label for="cp">C<sub>P</sub> (power coefficient)</label>
-        <div><input type="number" id="cp" min="0.01" max="0.12" step="0.001" value="0.060" inputmode="decimal"></div></div>
+        <div><input type="number" id="cp" min="0.01" max="0.12" step="0.001" value="0.060" inputmode="decimal" aria-describedby="cpErr"></div></div>
+      <p class="err" id="cpErr" role="alert"></p>
       <div class="row"><label for="cpScale">Measured scale factor</label>
-        <div><input type="number" id="cpScale" min="0.3" max="3" step="0.001" value="1" inputmode="decimal"></div></div>
+        <div><input type="number" id="cpScale" min="0.3" max="3" step="0.001" value="1" inputmode="decimal" aria-describedby="cpScaleErr"></div></div>
+      <p class="err" id="cpScaleErr" role="alert"></p>
       <p class="hint">The defaults are a starting point taken from the literature range for propellers of the same class. Adjust them with the calibration below.</p>
     </fieldset>
 
     <div class="presets">
       <button type="button" data-preset="freestyle">5″ Freestyle</button>
-      <button type="button" data-preset="camera">1.4 kg Camera Drone</button>
-      <button type="button" data-preset="heavy">4.2 kg 12S Heavy Lift</button>
+      <button type="button" data-preset="longrange">7″ Long Range</button>
+      <button type="button" data-preset="camera">1.4 kg Camera</button>
+      <button type="button" data-preset="heavy">2.8 kg 12″ Endurance</button>
     </div>
   </form>
 
   <!-- ── result ───────────────────────────────────────── -->
-  <section class="out" aria-live="polite">
+  <section class="out verdict-wrap" id="verdictWrap">
 
-    <div id="verdict" class="verdict is-ok">
+    <p class="sr-only" id="statusLine" role="status" aria-live="polite"></p>
+
+    <div id="verdict" class="verdict is-ok" aria-live="off">
       <div class="verdict-head">
         <h2 id="verdictBox">Hover Margin Sufficient</h2>
         <span class="tag" id="verdictTag">FLY</span>
@@ -109,16 +141,44 @@
         <div class="num"><dt>Hover time</dt><dd id="mEndurance">—</dd></div>
         <div class="num"><dt>Hover throttle</dt><dd id="mThrottle">—</dd></div>
         <div class="num"><dt>Max thrust-to-weight</dt><dd id="mTw">—</dd></div>
-        <div class="num"><dt>Max hover mass</dt><dd id="mMargin">—</dd></div>
+        <div class="num"><dt>Hover limit</dt><dd id="mMargin">—</dd></div>
       </dl>
+      <div class="gauge" id="gauge" aria-hidden="true">
+        <div class="gauge-track"><span class="gauge-fill" id="gaugeFill"></span></div>
+        <div class="gauge-legend"><span>0 kg</span><span id="gaugeNow">—</span><span id="gaugeLimit">—</span></div>
+      </div>
+      <p class="band" id="bandNote"></p>
       <dl class="detail" id="detailRows"></dl>
       <ul class="alerts" id="alerts"></ul>
+      <div class="verdict-foot">
+        <span id="verdictHint"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="out panels" id="panels">
+
+    <div class="print-only">
+      <p class="print-meta" id="printMeta"></p>
+      <h3>Inputs as entered</h3>
+      <dl class="print-inputs" id="printInputs"></dl>
     </div>
 
     <div class="panel">
       <h3>Where it stops as you add mass</h3>
-      <p class="lead">Same hardware, only the takeoff mass changed. Cross the vertical line and this weight does not hover at all.</p>
-      <canvas id="chart" role="img" aria-label="Hover time against takeoff mass"></canvas>
+      <p class="lead">Same hardware, only the takeoff mass changed. The dashed line is the heaviest mass the whole chain still holds; the shaded band is how far a ±20% error in the propeller power coefficient moves the curve.</p>
+      <canvas id="chart" role="img" aria-label="Hover time against takeoff mass, with the hover limit marked"></canvas>
+      <p class="chart-note" id="chartNote"></p>
+      <details class="data">
+        <summary>Numbers behind the curve</summary>
+        <div class="table-wrap"><table id="curveTable"><caption>Hover time against takeoff mass for this hardware</caption></table></div>
+      </details>
+    </div>
+
+    <div class="panel">
+      <h3>Which single change buys the most hover time</h3>
+      <p class="lead">One change at a time, mass and every other field held as typed, solved through the same chain. Read it before buying: the biggest gain is often not the part that looks like the problem.</p>
+      <div class="table-wrap"><table class="levers" id="levers"><caption>Hover time after changing one field</caption></table></div>
     </div>
 
     <div class="panel">
@@ -131,7 +191,19 @@
         </div>
         <button type="button" id="calibrateBtn" class="primary">Fit coefficients</button>
       </div>
-      <div class="calib-out" id="calibOut"></div>
+      <div class="calib-out" id="calibOut" role="status"></div>
+    </div>
+
+    <div class="panel actions">
+      <h3>Keep it or hand it on</h3>
+      <p class="lead">The link carries every field, so a teammate or a supervisor opens exactly this build. The summary is plain text for a build log, and the print sheet is the same numbers on paper.</p>
+      <div class="btns">
+        <button type="button" id="btnLink">Copy link to this build</button>
+        <button type="button" id="btnSummary">Copy summary</button>
+        <button type="button" id="btnPrint">Print sheet</button>
+        <button type="button" id="btnReset">Reset</button>
+      </div>
+      <div class="calib-out" id="shareNote" role="status"></div>
     </div>
 
     <details class="method">
@@ -141,8 +213,9 @@
 V_motor = K_e · ω + I · R_m      V_motor = σ · η_ESC · (V_oc − I_pack · R_pack)
 t_hover = capacity × usable fraction × Peukert penalty ÷ I_pack</div>
       <ul>
+        <li><b>Two different questions, two different definitions.</b> The thrust-to-weight tile is the highest thrust the motor and propeller reach at nominal pack voltage. The hover limit is the heaviest mass that still hovers once the pack sags under the current that mass needs, so it is the lower of the two numbers. When the pack cannot supply what full throttle would ask, the maximum shown is the thrust where the pack runs out, and the warning names both powers.</li>
         <li>No wind, no forward flight, no throttle variation for attitude control. These are hover reference values.</li>
-        <li>C<sub>T</sub> and C<sub>P</sub> depend on blade shape. The defaults are approximations; the measured calibration reduces that error.</li>
+        <li>C<sub>T</sub> and C<sub>P</sub> depend on blade shape. The defaults are approximations; the shaded band shows a ±20% error in C<sub>P</sub>, and the measured calibration reduces it to one reading.</li>
         <li>As a pack ages its internal resistance rises, so the new-pack value in a table may not match the pack you fly.</li>
         <li>The result is a first-order verdict — does this spec hover, and for how many minutes. Final confirmation is a thrust stand and an actual flight.</li>
       </ul>
