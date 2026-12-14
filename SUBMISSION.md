@@ -81,7 +81,7 @@ The physics, code, tests and text are my own work; an AI coding assistant was us
 
 - Submitted to STEM For Tomorrow 2026 on Devpost: **2026-12-13 19:58 KST** (deadline 2026-12-19 16:59 KST)
 - Updated **2026-12-13 21:45 KST**: video demo link set, gallery replaced with the English UI shots, About text brought to 37 checks, ZIP replaced with the English build
-- Updated **2026-12-15**: 95-point rework — hover limit bisection, nominal-vs-sag thrust definitions, ±20% band, levers ranking, share link, blank/range field handling, phone verdict-first layout, print sheet; About text and gallery replaced (9 images, new captions), ZIP replaced with `rotormargin-submission-en-v3.zip` (2,969,369 bytes, md5 6b080d01532547a07c45837a6e7bdb2e, 22 files incl. REVIEW.md)
+- Updated **2026-12-15**: 95-point rework — hover limit bisection, nominal-vs-sag thrust definitions, ±20% band, levers ranking, share link, blank/range field handling, phone verdict-first layout, print sheet; About text and gallery replaced (9 images, new captions), ZIP replaced with **`rotormargin-submission-en-v4.zip`** (2,969,369 bytes, md5 6b080d01532547a07c45837a6e7bdb2e, 22 files incl. REVIEW.md); Devpost Additional info shows that exact name
 - Devpost confirmation screenshot after the update: `submission-updated-2026-12-15.png` (public project page, gallery item 1 of 10)
 - Self-scoring record: `REVIEW.md` — R1 67.8 → R2 80.7 → R3 82.8 of 100 across five perspectives; remaining deductions and what closes them are listed there
 - Project page: https://devpost.com/software/rotormargin — 5/5 steps
