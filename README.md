@@ -50,7 +50,7 @@ Two thrust numbers are reported and they mean different things: **thrust-to-weig
 
 ## Checks
 
-`python3 tests/test_rotormargin.py` — **60 checks, all passing**, run against the shipped `dist/index.html` in Chromium. The checks look at relations, limits and published reference values, not golden numbers copied from the code's output.
+`python3 tests/test_rotormargin.py` — **75 checks, all passing**, run against the shipped `dist/index.html` in Chromium. The checks look at relations, limits and published reference values, not golden numbers copied from the code's output.
 
 - double the RPM → exactly 4× the thrust, exactly 8× the shaft power
 - air density matches the ISA table at 0 m/15 °C (1.225), 2500 m (0.9569) and 5000 m (0.7364), each at that altitude's ISA temperature
@@ -80,7 +80,7 @@ styles.css
 src/model.js     physics and numerics (the tests run this file in the browser, unmodified)
 src/app.js       the screen
 build.py         inlines everything into one file, checks size and external references
-tests/           60 checks (Playwright, against the real dist/index.html)
+tests/           75 checks (Playwright, against the real dist/index.html)
 tools/           screenshot and demo recording scripts
 screens/         screenshots for the submission
 demo/            demo video, narration cues and subtitles
